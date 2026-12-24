@@ -14,9 +14,7 @@ content:
     type: collection
     path: src/content/poems
     format: yaml
-    filename:
-      template: "{fields.date}-{primary}.yml"
-      field: create
+    filename: "{year}-{month}-{day}-{primary}.yml"
     fields:
       - name: title
         label: Title
@@ -47,9 +45,10 @@ content:
         type: text
         required: true
       - name: date
-        label: Date (optional)
+        label: Date (optional, leave empty if unknown)
         type: date
         required: false
+        default: ""
         options:
           format: yyyy-MM-dd
       - name: draft
@@ -61,9 +60,7 @@ content:
     type: collection
     path: src/content/versions
     format: yaml
-    filename:
-      template: "{fields.date}-{author}.yml"
-      field: create
+    filename: "{year}-{month}-{day}-{author}.yml"
     fields:
       - name: title
         label: Title
@@ -81,6 +78,7 @@ content:
         label: Date (optional)
         type: date
         required: false
+        default: ""
         options:
           format: yyyy-MM-dd
       - name: parentPoem
@@ -112,9 +110,7 @@ content:
     type: collection
     path: src/content/projects
     format: yaml
-    filename:
-      template: "{primary}.yml"
-      field: create
+    filename: "{primary}.yml"
     fields:
       - name: name
         label: Name
@@ -182,9 +178,7 @@ content:
     type: collection
     path: src/content/experience
     format: yaml
-    filename:
-      template: "{primary}.yml"
-      field: create
+    filename: "{primary}.yml"
     fields:
       - name: role
         label: Role
@@ -211,9 +205,7 @@ content:
     type: collection
     path: src/content/education
     format: yaml
-    filename:
-      template: "{primary}.yml"
-      field: create
+    filename: "{primary}.yml"
     fields:
       - name: qualification
         label: Qualification
@@ -240,9 +232,7 @@ content:
     type: collection
     path: src/content/creators
     format: yaml
-    filename:
-      template: "{primary}.yml"
-      field: create
+    filename: "{primary}.yml"
     fields:
       - name: name
         label: Name

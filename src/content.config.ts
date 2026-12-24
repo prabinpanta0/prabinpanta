@@ -1,6 +1,13 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+// Dates are optional. Pages CMS may store an empty string for a
+// blank date field, which counts as no date rather than an error.
+const optionalDate = z.preprocess(
+  (value) => (value === '' || value === null ? undefined : value),
+  z.coerce.date().optional(),
+);
+
 // One poem per YAML file, edited through Pages CMS (.pages.yml).
 // `body` is a literal text block: line breaks, blank lines and leading
 // spaces are preserved exactly and rendered with white-space: pre-wrap.
@@ -10,7 +17,7 @@ const poems = defineCollection({
   schema: z.object({
     title: z.string().optional(),
     body: z.string(),
-    date: z.coerce.date().optional(),
+    date: optionalDate,
     draft: z.boolean().default(false),
     // Optional picture made for this poem, credited where it appears.
     image: z.string().optional(),
@@ -33,7 +40,7 @@ const versions = defineCollection({
     title: z.string().optional(),
     body: z.string(),
     author: z.string(),
-    date: z.coerce.date().optional(),
+    date: optionalDate,
     draft: z.boolean().default(false),
     parentPoem: z.string(),
     parentVersion: z.string().optional(),
