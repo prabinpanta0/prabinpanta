@@ -1,10 +1,4 @@
-# Poem version submitted from the site. Review, then publish in Pages CMS.
-author: "Prabin Panta"
-date: 2026-12-24
-draft: true
-parentPoem: 2026-12-24-a-mirror-without-mercy
-contactEmail: "pantaprabin30@gmail.com"
-body: |+
+body: |
   How foolish I must seem to my mirror,
   that I dare show it my face each day.
   How gluttonous I must look to my empty fridge,
@@ -18,3 +12,9 @@ body: |+
   I lie down on my bed, 
   knowing I’ve no shoes to leave...
   And no will to live.
+author: Prabin Panta
+date: 2026-12-24
+parentPoem: 2026-12-24-a-mirror-without-mercy
+contactEmail: pantaprabin30@gmail.com
+sample: true
+draft: false
