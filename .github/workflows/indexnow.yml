@@ -1,0 +1,62 @@
+name: IndexNow
+
+# After a push to main, wait briefly for Cloudflare Pages to deploy,
+# then notify IndexNow (Bing, Yandex, and other partners) with every
+# URL from the live sitemap. The key file is public by design: it is
+# hosted at the site root so search engines can verify ownership.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for deployment
+        run: sleep 45
+
+      - name: Submit sitemap URLs to IndexNow
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import urllib.request
+
+          host = "prabinpanta.com.np"
+          key = "18ed44d4eb644e25b22e7aedbd9b8eb3"
+          key_location = f"https://{host}/{key}.txt"
+
+          index_url = f"https://{host}/sitemap-index.xml"
+          index_xml = urllib.request.urlopen(index_url, timeout=30).read().decode("utf-8")
+          sitemap_urls = re.findall(r"<loc>([^<]+)</loc>", index_xml)
+
+          urls = []
+          for sitemap_url in sitemap_urls:
+              xml = urllib.request.urlopen(sitemap_url, timeout=30).read().decode("utf-8")
+              urls.extend(re.findall(r"<loc>([^<]+)</loc>", xml))
+
+          urls = sorted(set(urls))
+          print(f"Submitting {len(urls)} URLs to IndexNow")
+          payload = json.dumps(
+              {
+                  "host": host,
+                  "key": key,
+                  "keyLocation": key_location,
+                  "urlList": urls,
+              }
+          ).encode("utf-8")
+          request = urllib.request.Request(
+              "https://api.indexnow.org/IndexNow",
+              data=payload,
+              headers: {"Content-Type": "application/json; charset=utf-8"},
+              method: "POST",
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  print("IndexNow response:", response.status, response.read().decode("utf-8")[:200])
+          except urllib.error.HTTPError as error:
+              print("IndexNow response:", error.code, error.read().decode("utf-8")[:200])
+          PY

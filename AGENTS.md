@@ -118,6 +118,8 @@ requirements record. Follow it before making design or code choices.
   clamped meta descriptions, index/follow robots meta (studio stays
   noindex), `robots.txt` with sitemap and `/studio` disallowed, and
   JSON-LD WebSite plus Person graph with `sameAs` social links.
+  IndexNow is set up: the public key file lives at the site root and
+  a GitHub Action submits the live sitemap URLs on every push to main.
 - The Pages project is now Git-connected (source:
   `prabinpanta0/prabinpanta`, production branch `main`, build command
   `npm run build`, output `dist`), so pushes and Pages CMS commits
