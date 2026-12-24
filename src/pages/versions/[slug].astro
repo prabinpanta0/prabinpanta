@@ -58,7 +58,7 @@ const description = versionLabel(version);
 const isoDate = version.data.date?.toISOString().slice(0, 10);
 ---
 
-<BaseLayout title={pageTitle} description={description}>
+<BaseLayout title={pageTitle} description={description} ogType="article">
   <ReadingProgress />
   <article class="version-article">
     <nav aria-label="Breadcrumb">

@@ -112,6 +112,12 @@ requirements record. Follow it before making design or code choices.
   was removed from create forms (auto templates only), verified via
   Pages CMS MCP by creating and deleting an untitled, undated test
   poem that stored no date or title.
+- Social/SEO (2026 research): one 1200×630 preview image derived from
+  the owner's hero crop on the site dark background, served as
+  `og:image` and `twitter:image` (`summary_large_image`) on every page;
+  clamped meta descriptions, index/follow robots meta (studio stays
+  noindex), `robots.txt` with sitemap and `/studio` disallowed, and
+  JSON-LD WebSite plus Person graph with `sameAs` social links.
 - The Pages project is now Git-connected (source:
   `prabinpanta0/prabinpanta`, production branch `main`, build command
   `npm run build`, output `dist`), so pushes and Pages CMS commits
