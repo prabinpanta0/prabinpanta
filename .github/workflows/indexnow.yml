@@ -29,13 +29,32 @@ jobs:
           key = "18ed44d4eb644e25b22e7aedbd9b8eb3"
           key_location = f"https://{host}/{key}.txt"
 
-          index_url = f"https://{host}/sitemap-index.xml"
-          index_xml = urllib.request.urlopen(index_url, timeout=30).read().decode("utf-8")
+          def fetch_text(url):
+              request = urllib.request.Request(
+                  url,
+                  headers={
+                      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 prabinpanta-indexnow/1.0"
+                  },
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return response.read().decode("utf-8")
+
+          # Fetch from the pages.dev mirror (the custom domain zone can
+          # bot-block runner IPs), but submit the canonical URLs.
+          source_host = "prabinpanta.pages.dev"
+          try:
+              index_xml = fetch_text(f"https://{source_host}/sitemap-index.xml")
+          except Exception:
+              source_host = host
+              index_xml = fetch_text(f"https://{host}/sitemap-index.xml")
           sitemap_urls = re.findall(r"<loc>([^<]+)</loc>", index_xml)
 
           urls = []
           for sitemap_url in sitemap_urls:
-              xml = urllib.request.urlopen(sitemap_url, timeout=30).read().decode("utf-8")
+              fetch_url = sitemap_url.replace(
+                  f"https://{host}", f"https://{source_host}", 1
+              )
+              xml = fetch_text(fetch_url)
               urls.extend(re.findall(r"<loc>([^<]+)</loc>", xml))
 
           urls = sorted(set(urls))
