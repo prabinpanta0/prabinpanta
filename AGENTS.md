@@ -108,6 +108,10 @@ requirements record. Follow it before making design or code choices.
   is a direct Wrangler upload, so CMS commits alone do not redeploy
   it. After pulling CMS deletions, redeploy with
   `wrangler pages deploy dist` to make the live site match.
+- The Pages project is now Git-connected (source:
+  `prabinpanta0/prabinpanta`, production branch `main`, build command
+  `npm run build`, output `dist`), so pushes and Pages CMS commits
+  auto-deploy. Manual Wrangler deploys are only a fallback.
 
 ## Skills to use
 

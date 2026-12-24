@@ -154,7 +154,11 @@ pick the repository, and use:
 - Production branch: `main`
 
 Every push to `main` then deploys automatically, including the
-`functions/` endpoints (fork submissions and the studio lock).
+`functions/` endpoints (fork submissions and the studio lock). The
+live `prabinpanta` project is already connected this way (source set
+in Cloudflare, build command `npm run build`, output `dist`), so
+Pages CMS saves and Git pushes publish on their own. Direct Wrangler
+deploys in step 3 are only a fallback.
 
 ### 3. Or deploy manually with Wrangler
 
