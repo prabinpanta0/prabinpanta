@@ -1,0 +1,13 @@
+name: Network Intrusion Detection System
+description: Machine learning system that classifies network traffic into categories including normal traffic, BotAttack, and PortScan, with model interpretation support.
+contribution: Compared traditional classifiers, XGBoost, and neural networks, used SHAP for interpretability, and built an interactive Gradio interface.
+technologies:
+  - Python
+  - scikit-learn
+  - XGBoost
+  - Neural Networks
+  - Gradio
+  - SHAP
+year: 2025
+repository: https://github.com/prabinpanta0/Network-Intrusion-Detection
+draft: false

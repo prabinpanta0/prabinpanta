@@ -1,0 +1,76 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const tipId = `${id}-licence-tip`;
+---
+
+<span class="cc-note">
+  <a
+    href="https://creativecommons.org/licenses/by-sa/4.0/"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-describedby={tipId}
+  >CC&nbsp;BY-SA&nbsp;4.0</a>
+  <span class="cc-tip" role="tooltip" id={tipId}>
+    Creative Commons Attribution-ShareAlike 4.0. Anyone may copy, adapt, remix, and
+    build on this poem, even for commercial use, as long as they credit the authors
+    and share their version under the same licence.
+  </span>
+</span>
+
+<style>
+  .cc-note {
+    position: relative;
+    display: inline-block;
+  }
+
+  .cc-tip {
+    position: absolute;
+    bottom: calc(100% + 0.6rem);
+    right: 0;
+    z-index: 30;
+    width: min(19rem, 82vw);
+    padding: 0.8rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--fg);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    text-align: left;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(0.3rem);
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .cc-note:hover .cc-tip,
+  .cc-note:focus-within .cc-tip {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 47.999rem) {
+    .cc-tip {
+      position: fixed;
+      left: 50%;
+      right: auto;
+      bottom: 1.25rem;
+      transform: translate(-50%, 0.3rem);
+    }
+
+    .cc-note:hover .cc-tip,
+    .cc-note:focus-within .cc-tip {
+      transform: translate(-50%, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cc-tip {
+      transition: none;
+    }
+  }
+</style>

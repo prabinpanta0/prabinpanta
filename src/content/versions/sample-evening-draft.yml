@@ -1,0 +1,8 @@
+# Sample draft version for testing only. Drafts must never appear on the site.
+author: Draft Reader
+sample: true
+date: 2026-12-23
+draft: true
+parentPoem: sample-evening-path
+body: |+
+  This draft version must not be published.

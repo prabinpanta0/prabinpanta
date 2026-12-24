@@ -1,0 +1,165 @@
+/* Parallel Paths tokens : one theme system for the whole site.
+   Dark is the default on every page, poems included. The header toggle
+   switches <html data-theme> to light; no page inverts on its own. */
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151b1b;
+  --surface: #1e2625;
+  --fg: #e9e8df;
+  --muted: #929a94;
+  --paper: #151b1b;
+  --words: #d47b60;
+  --systems: #8ea9a2;
+  --about: #c7a56c;
+  --line: rgb(233 232 223 / 0.18);
+  --focus: #e9c46a;
+  --diff-add-bg: rgb(212 123 96 / 0.3);
+  --danger: #ff9a8a;
+  --success: #a8c69a;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f0e7;
+  --surface: #eae4d3;
+  --fg: #151b1b;
+  --muted: #5b655e;
+  --paper: #f3f0e7;
+  --words: #b45a41;
+  --systems: #4f6f66;
+  --about: #8a6d33;
+  --line: rgb(21 27 27 / 0.18);
+  --focus: #8c4a2f;
+  --diff-add-bg: rgb(212 123 96 / 0.38);
+  --danger: #b3261e;
+  --success: #3f6b3a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-x: clip;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgb(127 127 127 / 0.18);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.serif {
+  font-family: 'Literata', Georgia, 'Times New Roman', serif;
+}
+
+.mono {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one poem type treatment, used on homepage, poem pages and version
+   pages alike, in both themes. */
+.poem-text {
+  font-family: 'Literata', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.1875rem, 2.2vw, 1.3125rem);
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.poem-text mark.diff-add {
+  background: var(--diff-add-bg);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 0.12em;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Literata', Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+section[id],
+div[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color 160ms ease, opacity 160ms ease;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--words);
+  color: #151b1b;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 4px;
+  transform: translateY(-300%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,11 @@
+name: Fitlife
+description: Android fitness application with workout management, equipment checklists, and gym location geotagging.
+contribution: Developed the application, including local data persistence and architecture with Room and MVVM, and Firebase and SMS-based delegation features.
+technologies:
+  - Kotlin
+  - Room
+  - Firebase
+  - MVVM
+year: 2026
+repository: https://github.com/prabinpanta0/FitLife
+draft: false

@@ -1,0 +1,66 @@
+---
+interface Props {
+  // Name the avatar is generated from (contributor name or artist name).
+  seed: string;
+  // Accessible name shown to assistive tech.
+  label: string;
+  // Explicit initials for the no-JS fallback. Pass "?" for placeholders.
+  initials?: string;
+  class?: string;
+}
+
+const { seed, label, initials, class: className = '' } = Astro.props;
+const isPlaceholder = initials === '?';
+const fallbackInitials =
+  initials ??
+  label
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase())
+    .join('');
+---
+
+{
+  isPlaceholder ? (
+    <span class:list={['avatar-fallback', className]} role="img" aria-label={label}>
+      <span aria-hidden="true">?</span>
+    </span>
+  ) : (
+    <playful-avatar
+      class:list={['playful-avatar', className]}
+      name={seed}
+      variant="beam"
+      colors="151B1B,E9E8DF,D47B60,8EA9A2,C7A56C"
+      role="img"
+      aria-label={label}
+    >
+      <span class="visually-hidden">{fallbackInitials}</span>
+    </playful-avatar>
+  )
+}
+
+<style>
+  playful-avatar.playful-avatar {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .avatar-fallback {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--fg);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,12 @@
+name: Rustidian
+description: Native Markdown editor and local-first note-taking app built with Rust and egui. Opens Obsidian vaults in place, follows wikilinks and backlinks, and explores the graph. Linux and macOS preview, independent of Obsidian.
+contribution: Built as part of Nefas-Dei.
+technologies:
+  - Rust
+  - egui
+  - Markdown
+year: 2026
+repository: https://github.com/Nefas-Dei/rustidian
+demo: https://masihmoafi.com/projects/rustidian
+featured: true
+draft: false

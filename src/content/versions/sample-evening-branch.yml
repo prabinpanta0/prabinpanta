@@ -1,0 +1,17 @@
+# Sample version for design testing only, clearly labelled on the site.
+# A separate branch forked directly from the original poem.
+author: Priya Reader
+sample: true
+date: 2026-12-23
+draft: false
+parentPoem: sample-evening-path
+body: |+
+  The path home narrows after rain,
+  puddles holding the streetlights.
+  A bicycle bell somewhere behind me,
+  and everybody else already home.
+
+    The river keeps its own time,
+  slow under the bridge,
+  holding the light a little longer,
+  for whoever comes next.

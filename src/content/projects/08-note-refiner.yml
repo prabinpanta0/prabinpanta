@@ -1,0 +1,8 @@
+name: Note-Refiner
+description: Takes unstructured notes in the client interface and returns refined, readable bullet points.
+contribution: Designed and built the note refining flow.
+technologies:
+  - TypeScript
+year: 2026
+repository: https://github.com/prabinpanta0/Note-Refiner
+draft: false

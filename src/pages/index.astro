@@ -1,0 +1,488 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RouteMap from '../components/RouteMap.svelte';
+import Scribble from '../components/Scribble.astro';
+import ScribbleDivider from '../components/ScribbleDivider.astro';
+import VersionTree from '../components/VersionTree.astro';
+import GitFork from '@lucide/astro/icons/git-fork';
+import GitBranch from '@lucide/astro/icons/git-branch';
+import Globe from '@lucide/astro/icons/globe';
+import Landmark from '@lucide/astro/icons/landmark';
+import Heart from '@lucide/astro/icons/heart';
+import Mail from '@lucide/astro/icons/mail';
+import {
+  getPublishedPoems,
+  getPublishedVersions,
+  getPublishedProjects,
+  getPublishedExperience,
+  getPublishedEducation,
+  poemLabel,
+  formatDate,
+} from '../lib/content';
+import { countDescendants, displayTreeOf, poemKey } from '../lib/tree';
+import site from '../data/site.json';
+
+const poems = await getPublishedPoems();
+const versions = await getPublishedVersions();
+const projects = await getPublishedProjects();
+const experience = await getPublishedExperience();
+const education = await getPublishedEducation();
+
+const newestPoem = poems[0];
+const treeNodes = newestPoem ? displayTreeOf(poemKey(newestPoem.id), poems, versions) : [];
+const versionCount = newestPoem ? countDescendants(poemKey(newestPoem.id), versions) : 0;
+const featuredProject = projects[0];
+const latestRole = experience[0];
+const latestEducation = education[0];
+const patreonUrl = site.patreonUrl?.trim();
+
+const routes = [
+  { id: 'words', label: 'Words', description: 'Selected poems', href: '/poems', color: '#D47B60' },
+  { id: 'systems', label: 'Work', description: 'I also build things', href: '/work', color: '#8EA9A2' },
+  { id: 'about', label: 'About', description: 'Background and experience', href: '/about', color: '#C7A56C' },
+];
+
+const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}…` : site.bioIntro;
+---
+
+<BaseLayout title="Prabin Panta | Poems and software" description={description}>
+  <div class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-text">
+        <h1 id="page-title">Prabin Panta</h1>
+        <p class="intro">{site.bioIntro}</p>
+        <ul class="hero-links">
+          {
+            site.githubUrl ? (
+              <li>
+                <a href={site.githubUrl} target="_blank" rel="noopener noreferrer">
+                  <span aria-hidden="true"><GitBranch size={16} /></span> GitHub
+                </a>
+              </li>
+            ) : null
+          }
+          {
+            site.githubOrgUrl ? (
+              <li>
+                <a href={site.githubOrgUrl} target="_blank" rel="noopener noreferrer">
+                  <span aria-hidden="true"><Landmark size={16} /></span> Nefas-Dei
+                </a>
+              </li>
+            ) : null
+          }
+          {
+            patreonUrl ? (
+              <li>
+                <a href={patreonUrl} target="_blank" rel="noopener noreferrer">
+                  <span aria-hidden="true"><Heart size={16} /></span> Patreon
+                </a>
+              </li>
+            ) : null
+          }
+          {
+            site.email ? (
+              <li>
+                <a href={`mailto:${site.email}`}>
+                  <span aria-hidden="true"><Mail size={16} /></span> Email
+                </a>
+              </li>
+            ) : null
+          }
+        </ul>
+      </div>
+      <RouteMap routes={routes} client:visible />
+    </section>
+
+    <ScribbleDivider />
+
+    <div class="focus-grid">
+      <section class="focus-panel" id="newest-poem" aria-labelledby="newest-title">
+        <div class="section-head">
+          <h2 id="newest-title">Words</h2>
+          <p class="section-note">
+            {versionCount > 0
+              ? `Newest poem, ${versionCount} published ${versionCount === 1 ? 'version' : 'versions'}`
+              : 'Newest poem, not forked yet'}
+          </p>
+        </div>
+
+        {
+          newestPoem ? (
+            <article>
+              <div class="poem-meta-row">
+                <p class="meta mono">
+                  <time datetime={newestPoem.data.date.toISOString().slice(0, 10)}>
+                    {formatDate(newestPoem.data.date)}
+                  </time>
+                </p>
+                <span class="meta-scribble">
+                  <Scribble seed={newestPoem.id} branches={versionCount} />
+                </span>
+              </div>
+              {newestPoem.data.title?.trim() ? (
+                <h3>{newestPoem.data.title.trim()}</h3>
+              ) : null}
+              {
+                newestPoem.data.image ? (
+                  <figure class="inline-art">
+                    <img
+                      src={newestPoem.data.image}
+                      alt={newestPoem.data.imageAlt ?? newestPoem.data.artTitle ?? 'Picture for this poem'}
+                      width={newestPoem.data.imageWidth ?? 1200}
+                      height={newestPoem.data.imageHeight ?? 800}
+                      loading="lazy"
+                    />
+                  </figure>
+                ) : null
+              }
+              <p class="poem-text serif">{newestPoem.data.body}</p>
+
+              <h3 class="tree-heading">
+                <span class="tree-heading-icon" aria-hidden="true"><GitFork size={19} /></span> Its tree
+              </h3>
+              {treeNodes.length > 0 ? (
+                <VersionTree nodes={treeNodes} />
+              ) : (
+                <p class="empty-with-scribble">
+                  <span class="inline-scribble">
+                    <Scribble seed={newestPoem.id} branches={0} />
+                  </span>
+                  No versions yet. This poem is a single line: be the first to fork it.
+                </p>
+              )}
+
+              <p class="feature-link">
+                <a href={`/poems/${newestPoem.id}/`}>Read “{poemLabel(newestPoem)}”</a>
+                <a href={`/poems/${newestPoem.id}/#make-it-yours`}>Make it yours</a>
+                <a href="/poems">All poems</a>
+              </p>
+            </article>
+          ) : (
+            <p class="empty">No poems published yet. Check back soon.</p>
+          )
+        }
+      </section>
+
+      <section class="focus-panel" id="work-preview" aria-labelledby="work-preview-title">
+        <div class="section-head">
+          <h2 id="work-preview-title">Work</h2>
+          <p class="section-note">I also build things</p>
+        </div>
+
+        {
+          featuredProject ? (
+            <article>
+              <h3>{featuredProject.data.name}</h3>
+              {
+                featuredProject.data.image ? (
+                  <figure class="inline-art">
+                    <img
+                      src={featuredProject.data.image}
+                      alt={featuredProject.data.imageAlt ?? featuredProject.data.artTitle ?? `Picture for ${featuredProject.data.name}`}
+                      width={featuredProject.data.imageWidth ?? 1200}
+                      height={featuredProject.data.imageHeight ?? 800}
+                      loading="lazy"
+                    />
+                  </figure>
+                ) : null
+              }
+              <p class="project-desc">{featuredProject.data.description}</p>
+              {featuredProject.data.contribution ? (
+                <p class="muted">{featuredProject.data.contribution}</p>
+              ) : null}
+              <p class="project-meta">
+                {featuredProject.data.year ? (
+                  <span class="mono">{featuredProject.data.year}</span>
+                ) : null}
+                {featuredProject.data.status ? <span>{featuredProject.data.status}</span> : null}
+                {featuredProject.data.technologies.length > 0 ? (
+                  <span>{featuredProject.data.technologies.join(', ')}</span>
+                ) : null}
+              </p>
+              <p class="feature-link">
+                {featuredProject.data.repository?.trim() ? (
+                  <a
+                    href={featuredProject.data.repository.trim()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span aria-hidden="true"><GitBranch size={16} /></span> Repository
+                  </a>
+                ) : null}
+                {featuredProject.data.demo?.trim() ? (
+                  <a
+                    href={featuredProject.data.demo.trim()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span aria-hidden="true"><Globe size={16} /></span> Live demo
+                  </a>
+                ) : null}
+                <a href="/work">All projects</a>
+              </p>
+            </article>
+          ) : (
+            <p class="empty">No projects published yet. Check back soon.</p>
+          )
+        }
+      </section>
+    </div>
+
+    <ScribbleDivider />
+
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="section-head">
+        <h2 id="about-title">About</h2>
+        <p class="section-note">Background</p>
+      </div>
+      <ul class="about-facts">
+        {
+          latestRole ? (
+            <li>
+              <span class="fact-role">{latestRole.data.role}</span> at{' '}
+              <span>{latestRole.data.organization}</span>
+              {latestRole.data.period ? <span class="mono fact-period">{latestRole.data.period}</span> : null}
+            </li>
+          ) : null
+        }
+        {
+          latestEducation ? (
+            <li>
+              <span class="fact-role">{latestEducation.data.qualification}</span>,{' '}
+              <span>{latestEducation.data.institution}</span>
+            </li>
+          ) : null
+        }
+      </ul>
+      <p class="feature-link">
+        <a href="/about">More about me</a>
+      </p>
+    </section>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 2rem;
+      min-width: 0;
+    }
+
+    .hero {
+      display: grid;
+      gap: 2rem;
+      padding: 1.25rem 0 2rem;
+      min-width: 0;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.7rem, 9vw, 4.4rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .intro {
+      margin: 1.25rem 0 0;
+      max-width: 34rem;
+      font-size: 1.18rem;
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.4rem;
+      margin: 1.4rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .hero-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
+      font-weight: 500;
+    }
+
+    .focus-grid {
+      display: grid;
+      gap: 2.25rem;
+      min-width: 0;
+    }
+
+    .focus-panel {
+      min-width: 0;
+    }
+
+    .section {
+      padding: 0 0 2rem;
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.35rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+    }
+
+    .section-note {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .poem-meta-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .meta {
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .meta-scribble {
+      flex: none;
+      width: 4rem;
+    }
+
+    .focus-panel h3 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.5rem, 3.5vw, 2rem);
+      overflow-wrap: break-word;
+    }
+
+    .inline-art {
+      margin: 0 0 1.5rem;
+      max-width: 22rem;
+    }
+
+    .inline-art img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .tree-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 2.5rem 0 1rem;
+      font-size: 1.35rem;
+    }
+
+    .tree-heading-icon {
+      display: inline-flex;
+      color: var(--words);
+    }
+
+    .feature-link {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.5rem;
+      margin: 1.5rem 0 0;
+    }
+
+    .feature-link a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
+      font-weight: 500;
+    }
+
+    .empty-with-scribble {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .inline-scribble {
+      flex: none;
+      width: 3.5rem;
+    }
+
+    .project-desc {
+      margin: 0 0 1rem;
+      text-wrap: pretty;
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1.25rem;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .about-text {
+      margin: 0;
+      max-width: 38rem;
+      font-size: 1.1rem;
+      text-wrap: pretty;
+    }
+
+    .about-facts {
+      display: grid;
+      gap: 0.5rem;
+      margin: 1.4rem 0 0;
+      padding: 0;
+      list-style: none;
+      max-width: 42rem;
+    }
+
+    .fact-role {
+      font-weight: 600;
+    }
+
+    .fact-period {
+      margin-left: 0.8rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    @media (min-width: 60rem) {
+      .page {
+        padding-inline: 2rem;
+      }
+
+      .hero {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: center;
+        padding-top: 2rem;
+      }
+
+      .focus-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.75rem;
+      }
+    }
+  </style>
+</BaseLayout>

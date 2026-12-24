@@ -1,0 +1,242 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ScribbleDivider from '../components/ScribbleDivider.astro';
+import GitBranch from '@lucide/astro/icons/git-branch';
+import Landmark from '@lucide/astro/icons/landmark';
+import Camera from '@lucide/astro/icons/camera';
+import Users from '@lucide/astro/icons/users';
+import AtSign from '@lucide/astro/icons/at-sign';
+import Heart from '@lucide/astro/icons/heart';
+import Mail from '@lucide/astro/icons/mail';
+import {
+  getPublishedExperience,
+  getPublishedEducation,
+  getSocialLinks,
+} from '../lib/content';
+import site from '../data/site.json';
+
+const experience = await getPublishedExperience();
+const education = await getPublishedEducation();
+const socialLinks = getSocialLinks();
+const bioParagraphs = site.bio.split('\n\n').filter((paragraph) => paragraph.trim().length > 0);
+const languages = site.languages ?? [];
+---
+
+<BaseLayout title="About : Prabin Panta" description={site.bioIntro}>
+  <div class="page">
+    <h1>About</h1>
+
+    <div class="intro-block">
+      {bioParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+      {
+        languages.length > 0 ? (
+          <p class="facts">
+            <span class="fact-label">Languages</span>{' '}
+            <span>{languages.join(', ')}</span>
+          </p>
+        ) : null
+      }
+    </div>
+
+    <ScribbleDivider />
+
+    <section aria-labelledby="experience-title">
+      <h2 id="experience-title">Experience</h2>
+      {
+        experience.length > 0 ? (
+          <ul class="entry-list">
+            {experience.map((entry) => (
+              <li class="entry">
+                <h3>{entry.data.role}</h3>
+                <p class="entry-org">{entry.data.organization}</p>
+                {entry.data.period ? <p class="entry-period mono">{entry.data.period}</p> : null}
+                {entry.data.description ? <p class="entry-desc">{entry.data.description}</p> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">No experience published yet.</p>
+        )
+      }
+    </section>
+
+    <ScribbleDivider />
+
+    <section aria-labelledby="education-title">
+      <h2 id="education-title">Education</h2>
+      {
+        education.length > 0 ? (
+          <ul class="entry-list">
+            {education.map((entry) => (
+              <li class="entry">
+                <h3>{entry.data.qualification}</h3>
+                <p class="entry-org">{entry.data.institution}</p>
+                {entry.data.period ? <p class="entry-period mono">{entry.data.period}</p> : null}
+                {entry.data.description ? <p class="entry-desc">{entry.data.description}</p> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">No education published yet.</p>
+        )
+      }
+    </section>
+
+    <ScribbleDivider />
+
+    <section aria-labelledby="elsewhere-title">
+      <h2 id="elsewhere-title">Elsewhere</h2>
+      {
+        socialLinks.length > 0 ? (
+          <ul class="link-list">
+            {socialLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  <span class="link-icon" aria-hidden="true">
+                    {link.icon === 'github' ? <GitBranch size={18} /> : link.icon === 'org' ? <Landmark size={18} /> : link.icon === 'instagram' ? <Camera size={18} /> : link.icon === 'facebook' ? <Users size={18} /> : link.icon === 'threads' ? <AtSign size={18} /> : link.icon === 'patreon' ? <Heart size={18} /> : <Mail size={18} />}
+                  </span>
+                  <span class="link-label">{link.label}</span>{' '}
+                  <span class="link-handle">{link.handle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">No links published yet.</p>
+        )
+      }
+    </section>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    .intro-block {
+      max-width: 42rem;
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+    }
+
+    .intro-block p {
+      margin: 0 0 1rem;
+      text-wrap: pretty;
+    }
+
+    .facts {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .fact-label {
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    section {
+      margin: 0 0 3rem;
+      min-width: 0;
+    }
+
+    section h2 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+    }
+
+    .entry-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .entry {
+      max-width: 42rem;
+      margin-bottom: 1.6rem;
+      min-width: 0;
+    }
+
+    .entry h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.45rem;
+      overflow-wrap: break-word;
+    }
+
+    .entry-org {
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .entry-period {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .entry-desc {
+      margin: 0.8rem 0 0;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .link-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-width: 42rem;
+    }
+
+    .link-list a {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.15rem 0.9rem;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.6rem 0;
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .link-icon {
+      display: inline-flex;
+      flex: none;
+      color: var(--muted);
+    }
+
+    .link-list a:hover .link-label {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    .link-label {
+      font-weight: 600;
+    }
+
+    .link-handle {
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    @media (min-width: 48rem) {
+      .page {
+        padding-inline: 2rem;
+      }
+    }
+  </style>
+</BaseLayout>

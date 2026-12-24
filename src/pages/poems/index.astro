@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Scribble from '../../components/Scribble.astro';
+import ScribbleDivider from '../../components/ScribbleDivider.astro';
+import {
+  getPublishedPoems,
+  getPublishedVersions,
+  poemLabel,
+  poemFirstLine,
+  formatDate,
+} from '../../lib/content';
+import { countDescendants, poemKey } from '../../lib/tree';
+
+const poems = await getPublishedPoems();
+const versions = await getPublishedVersions();
+const branchCounts = new Map(
+  poems.map((poem) => [poem.id, countDescendants(poemKey(poem.id), versions)]),
+);
+---
+
+<BaseLayout title="Poems | Prabin Panta" description="Selected poems by Prabin Panta.">
+  <div class="page">
+    <h1>Poems</h1>
+    <p class="lede">
+      Selected poems, newest first. One scribble for each poem: it grows a branch
+      and a dot for every published version, so this page fills up as the poems are
+      forked.
+    </p>
+
+    <ScribbleDivider />
+
+    {
+      poems.length > 0 ? (
+        <ul class="poem-rows">
+          {poems.map((poem) => {
+            const branches = branchCounts.get(poem.id) ?? 0;
+            return (
+              <li>
+                <a class="poem-row" href={`/poems/${poem.id}/`}>
+                  <span class="scribble-cell">
+                    <Scribble seed={poem.id} branches={branches} />
+                  </span>
+                  <span class="row-main">
+                    <span class="row-date mono">
+                      <time datetime={poem.data.date.toISOString().slice(0, 10)}>
+                        {formatDate(poem.data.date)}
+                      </time>
+                    </span>
+                    <span class="row-label serif">{poemLabel(poem)}</span>
+                    {poem.data.title?.trim() ? (
+                      <span class="row-first-line">{poemFirstLine(poem.data.body)}</span>
+                    ) : null}
+                  </span>
+                  <span class="row-count">
+                    {branches > 0
+                      ? `${branches} ${branches === 1 ? 'version' : 'versions'}`
+                      : 'Single line'}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="empty">No poems published yet. Check back soon.</p>
+      )
+    }
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    .lede {
+      margin: 1rem 0 2.5rem;
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 42rem;
+      text-wrap: pretty;
+    }
+
+    .poem-rows {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .poem-row {
+      display: grid;
+      grid-template-columns: 4rem minmax(0, 1fr);
+      gap: 0.35rem 1.1rem;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.95rem 0.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      min-width: 0;
+      transition: background-color 160ms ease;
+    }
+
+    .poem-row:hover {
+      background: var(--surface);
+    }
+
+    .poem-row:hover .row-label {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    .scribble-cell {
+      width: 4rem;
+      min-width: 0;
+    }
+
+    .row-main {
+      min-width: 0;
+    }
+
+    .row-date {
+      display: block;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .row-label {
+      display: block;
+      margin-top: 0.15rem;
+      font-size: 1.3rem;
+      font-weight: 600;
+      line-height: 1.35;
+      overflow-wrap: break-word;
+    }
+
+    .row-first-line {
+      display: block;
+      margin-top: 0.2rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-count {
+      grid-column: 2;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    @media (min-width: 48rem) {
+      .page {
+        padding-inline: 2rem;
+      }
+
+      .poem-row {
+        grid-template-columns: 5rem minmax(0, 1fr) auto;
+      }
+
+      .scribble-cell {
+        width: 5rem;
+      }
+
+      .row-count {
+        grid-column: auto;
+      }
+    }
+  </style>
+</BaseLayout>

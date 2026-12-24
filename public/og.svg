@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#151B1B"/>
+  <path d="M-40 470 C 280 240 560 560 1240 260" fill="none" stroke="#D47B60" stroke-width="10" stroke-linecap="round"/>
+  <path d="M-40 180 C 320 350 640 80 1240 400" fill="none" stroke="#8EA9A2" stroke-width="10" stroke-linecap="round"/>
+  <path d="M480 660 C 560 440 760 470 980 90" fill="none" stroke="#C7A56C" stroke-width="10" stroke-linecap="round"/>
+  <text x="90" y="300" font-family="Georgia, serif" font-size="96" fill="#E9E8DF">Prabin Panta</text>
+  <text x="94" y="368" font-family="Arial, sans-serif" font-size="34" fill="#929A94">Poems and software</text>
+</svg>

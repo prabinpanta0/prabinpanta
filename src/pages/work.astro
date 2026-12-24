@@ -1,0 +1,209 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ScribbleDivider from '../components/ScribbleDivider.astro';
+import LicenceNote from '../components/LicenceNote.astro';
+import GitBranch from '@lucide/astro/icons/git-branch';
+import Globe from '@lucide/astro/icons/globe';
+import { getPublishedProjects } from '../lib/content';
+
+const projects = await getPublishedProjects();
+---
+
+<BaseLayout
+  title="Work | Prabin Panta"
+  description="Software projects built by Prabin Panta."
+>
+  <div class="page">
+    <h1>Work</h1>
+    <p class="lede">
+      Software I have built. The poems live on their own pages: this page is only
+      for code, and any pictures made for a project sit inside its entry.
+    </p>
+
+    <ScribbleDivider />
+
+    {
+      projects.length > 0 ? (
+        <ul class="project-list">
+          {projects.map((project) => (
+            <li class="project-row">
+              <div class="project-text">
+                <h2>{project.data.name}</h2>
+                <p class="project-desc">{project.data.description}</p>
+                {project.data.contribution ? (
+                  <p class="project-contrib">{project.data.contribution}</p>
+                ) : null}
+                <p class="project-meta">
+                  {project.data.year ? <span class="mono">{project.data.year}</span> : null}
+                  {project.data.status ? <span>{project.data.status}</span> : null}
+                  {project.data.technologies.length > 0 ? (
+                    <span>{project.data.technologies.join(', ')}</span>
+                  ) : null}
+                </p>
+                <p class="project-links">
+                  {project.data.repository?.trim() ? (
+                    <a href={project.data.repository.trim()} target="_blank" rel="noopener noreferrer">
+                      <span aria-hidden="true"><GitBranch size={16} /></span> Repository for {project.data.name}
+                    </a>
+                  ) : null}
+                  {project.data.demo?.trim() ? (
+                    <a href={project.data.demo.trim()} target="_blank" rel="noopener noreferrer">
+                      <span aria-hidden="true"><Globe size={16} /></span> Live demo of {project.data.name}
+                    </a>
+                  ) : null}
+                </p>
+              </div>
+              {project.data.image ? (
+                <figure class="project-art">
+                  <img
+                    src={project.data.image}
+                    alt={project.data.imageAlt ?? project.data.artTitle ?? `Picture for ${project.data.name}`}
+                    width={project.data.imageWidth ?? 1200}
+                    height={project.data.imageHeight ?? 800}
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <span>
+                      {project.data.artTitle?.trim() || 'Artwork for this project'}
+                      {project.data.artCreator?.trim() ? ` by ${project.data.artCreator.trim()}` : ''}
+                    </span>
+                    {project.data.artLicence?.trim() ? (
+                      <span>
+                        Licence:{' '}
+                        {project.data.artLicence.includes('BY-SA') ? (
+                          <LicenceNote id={`project-art-${project.id}`} />
+                        ) : (
+                          project.data.artLicence
+                        )}
+                      </span>
+                    ) : null}
+                  </figcaption>
+                </figure>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">No projects published yet. Check back soon.</p>
+      )
+    }
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    .lede {
+      margin: 1rem 0 2.5rem;
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 42rem;
+      text-wrap: pretty;
+    }
+
+    .project-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .project-row {
+      display: grid;
+      gap: 1.75rem;
+      padding: 1.5rem 0 3rem;
+      min-width: 0;
+    }
+
+    .project-text {
+      min-width: 0;
+    }
+
+    .project-row h2 {
+      margin: 0 0 0.9rem;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      overflow-wrap: break-word;
+    }
+
+    .project-desc,
+    .project-contrib {
+      margin: 0 0 1rem;
+      max-width: 42rem;
+      text-wrap: pretty;
+    }
+
+    .project-contrib {
+      color: var(--muted);
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1.25rem;
+      margin: 0 0 0.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.5rem;
+      margin: 0.5rem 0 0;
+    }
+
+    .project-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
+      font-weight: 500;
+    }
+
+    .project-art {
+      margin: 0;
+      min-width: 0;
+    }
+
+    .project-art img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    .project-art figcaption {
+      display: grid;
+      gap: 0.25rem;
+      margin-top: 0.7rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    @media (min-width: 48rem) {
+      .page {
+        padding-inline: 2rem;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      .project-row {
+        grid-template-columns: minmax(0, 1fr) 19rem;
+        align-items: start;
+      }
+    }
+  </style>
+</BaseLayout>

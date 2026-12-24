@@ -1,0 +1,15 @@
+name: Quanta Bond
+description: Open-source Linux utility for monitoring network interfaces and automatically managing MPTCP endpoints, with IPv4 multi-WAN flow distribution, network health monitoring, and failover.
+contribution: Designed and developed the utility, including policy routing, firewall marks, and connection tracking with nftables. I manage the project architecture, development, issue tracking, and external contributions.
+technologies:
+  - Rust
+  - Linux
+  - NetworkManager
+  - MPTCP
+  - nftables
+  - NixOS
+status: Open source, Apache-2.0
+year: 2026
+repository: https://github.com/Nefas-Dei/quanta-bond
+featured: true
+draft: false

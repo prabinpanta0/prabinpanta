@@ -1,0 +1,103 @@
+---
+import { generateDoodle } from '../lib/doodle';
+
+interface Props {
+  // Stable seed (usually the poem slug) for the server-rendered mark.
+  // On the client a fresh seed is drawn on every page load, so the
+  // lines are never quite the same twice.
+  seed: string;
+  // Number of published versions: each adds a branch tick ending in a dot.
+  branches?: number;
+  class?: string;
+}
+
+const { seed, branches = 0, class: className = '' } = Astro.props;
+const doodle = generateDoodle(seed, branches);
+---
+
+<svg
+  class:list={['scribble', className]}
+  viewBox="0 0 64 40"
+  aria-hidden="true"
+  focusable="false"
+  data-seed={seed}
+  data-branches={branches}
+>
+  <path
+    class="doodle-main"
+    d={doodle.path}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  />
+  {
+    doodle.ticks ? (
+      <path
+        class="doodle-ticks"
+        d={doodle.ticks}
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    ) : null
+  }
+  <g class="doodle-dots">
+    {doodle.dots.map((dot) => (
+      <circle cx={dot.cx} cy={dot.cy} r="1.8" fill="currentColor" />
+    ))}
+  </g>
+</svg>
+
+<script>
+  import { generateDoodle } from '../lib/doodle';
+
+  const key = '__scribbleRefresh';
+  const win = window as unknown as Record<string, unknown>;
+  if (!win[key]) {
+    win[key] = true;
+    const NS = 'http://www.w3.org/2000/svg';
+    document.querySelectorAll<SVGSVGElement>('svg.scribble[data-seed]').forEach((svg) => {
+      const fresh = generateDoodle(
+        `${svg.dataset.seed}-${Math.random().toString(36).slice(2)}`,
+        Number(svg.dataset.branches ?? 0),
+      );
+      const main = svg.querySelector<SVGPathElement>('.doodle-main');
+      if (main) main.setAttribute('d', fresh.path);
+      let ticks = svg.querySelector<SVGPathElement>('.doodle-ticks');
+      if (!ticks && fresh.ticks) {
+        ticks = document.createElementNS(NS, 'path');
+        ticks.setAttribute('class', 'doodle-ticks');
+        ticks.setAttribute('fill', 'none');
+        ticks.setAttribute('stroke', 'currentColor');
+        ticks.setAttribute('stroke-width', '2');
+        ticks.setAttribute('stroke-linecap', 'round');
+        svg.insertBefore(ticks, svg.querySelector('.doodle-dots'));
+      }
+      if (ticks) ticks.setAttribute('d', fresh.ticks);
+      const group = svg.querySelector('.doodle-dots');
+      if (group) {
+        group.textContent = '';
+        for (const dot of fresh.dots) {
+          const circle = document.createElementNS(NS, 'circle');
+          circle.setAttribute('cx', String(dot.cx));
+          circle.setAttribute('cy', String(dot.cy));
+          circle.setAttribute('r', '1.8');
+          circle.setAttribute('fill', 'currentColor');
+          group.appendChild(circle);
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .scribble {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--words);
+  }
+</style>

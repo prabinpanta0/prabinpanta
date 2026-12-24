@@ -1,0 +1,11 @@
+name: Shiori
+description: Free and open source novel and manga reader for Android.
+contribution: Built as part of Nefas-Dei.
+technologies:
+  - Kotlin
+  - Android
+year: 2026
+repository: https://github.com/Nefas-Dei/Shiori
+demo: https://tsundoku-otaku.github.io/
+featured: true
+draft: false

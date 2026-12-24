@@ -1,0 +1,9 @@
+name: Rightclicked
+description: Save LinkedIn posts in one click and view them later in a searchable, organized library.
+contribution: Designed and built the tool and its library view.
+technologies:
+  - JavaScript
+year: 2026
+repository: https://github.com/prabinpanta0/Rightclicked
+demo: https://rightclicked.vercel.app
+draft: false

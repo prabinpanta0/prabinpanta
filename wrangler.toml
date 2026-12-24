@@ -1,0 +1,7 @@
+# Cloudflare Pages project for prabinpanta.com.np.
+# Deploy with: npx wrangler@latest pages deploy dist --project-name prabinpanta --branch main
+# Secrets (never commit values here): STUDIO_PASSWORD, GITHUB_TOKEN, GITHUB_REPO.
+# Set them with `wrangler pages secret put` or in the Cloudflare dashboard.
+name = "prabinpanta"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "dist"

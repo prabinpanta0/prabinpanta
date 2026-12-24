@@ -1,0 +1,17 @@
+name: Eigen
+description: Matrix calculator with a full-screen terminal interface that interoperates across many programming languages, from Python, Rust, and Go to Julia, Odin, Fortran, and Racket.
+contribution: Designed and built the calculator and its cross-language interoperability.
+technologies:
+  - Python
+  - Rust
+  - Go
+  - Julia
+  - Odin
+  - Fortran
+  - Racket
+  - Nix
+  - TUI
+year: 2026
+repository: https://github.com/prabinpanta0/Eigen
+featured: true
+draft: false

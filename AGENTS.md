@@ -1,0 +1,170 @@
+# Prabin Panta — portfolio and poem site (`prabinpanta.com.np`)
+
+Build a personal portfolio and poem site for Prabin Panta. This file is the
+requirements record. Follow it before making design or code choices.
+
+## Status
+
+- Direction chosen by Prabin from a supplied proposal: **Parallel Paths**
+  (revised — see Design direction below).
+- Stage 1 only, do not build the whole site at once:
+  - Build the homepage and one real-looking poem reading page first.
+  - Judge those two screens together before building poem archive extras,
+    project pages, systems page, and about page.
+- Sample/test poem and project content is temporary placeholder only, to be
+  replaced or deleted through Pages CMS. Never invent personal information
+  as if it were real.
+- Stage 1 built and Playwright-tested (mobile 390px, tablet, desktop):
+  homepage, poems index, poem reading page. Awaiting Prabin's judgement of
+  those screens before stage 2 (project pages, full systems/about pages).
+- Still needed from Prabin: real poem text to replace samples, and the
+  three personal answers under Design (place/object/memory, mood words,
+  a liked site and why) — do not invent these.
+- Stage 2 (requested after stage 1):
+  - One theme for the whole site. Dark is the default everywhere, including
+    poem pages; a toggle switches the whole site to light. No page may
+    suddenly invert its background or jump type scale.
+  - Public details supplied by Prabin: email
+    `receive@head.prabinpanta.com.np`, Patreon
+    `https://www.patreon.com/NefasDei`, Instagram `prabinpanta0` and
+    `nefas_dei`, Facebook `prabinpanta0` and `nefas_dei`, Threads
+    `nefas_dei` only, GitHub profile `prabinpanta0`, GitHub org `Nefas-Dei`.
+    Resume may be viewed for work/education/project facts only; the
+    privacy rule below still bans publishing birth date, home address,
+    phone number, or the CV file.
+  - A scribble/doodle beside each poem in the poem index, drawn per poem;
+    the index grows a branch/dot for each published version.
+  - Software is separated: one small "I also build things" link from the
+    homepage to a dedicated work page. Poems and projects do not compete
+    on the homepage.
+  - Open-source poems: each poem/version page has "Make it yours" — the
+    reader edits a copy in the browser, enters a name, agrees to CC BY-SA
+    4.0 with credit to earlier authors, and sends it by email (mailto,
+    no accounts, no database). Prabin approves good versions by adding
+    them in Pages CMS as `versions` entries, choosing the parent poem or
+    parent version slug. Versions render as a branching tree with changes
+    from the parent highlighted; originals are never modified. Homepage
+    centres on the newest poem and its tree. First build uses one poem
+    with 3 fake versions, clearly labelled as samples.
+- Stage 2 built and Playwright-tested: site-wide dark-default theme with
+  toggle, homepage newest poem + tree, scribbles in the poems index,
+  "Make it yours" email fork editor (originals verified untouched),
+  version pages with parent-diff highlighting, separate Work page with
+  real projects, About page (experience/education/socials from the CV
+  and supplied handles). Phone screenshots are `stage2-*.png` in the
+  project root (gitignored). Awaiting Prabin's judgement; sample poem,
+  sample versions, and sample bio text still to be replaced for launch.
+- Stage 3 revisions per Prabin: Work page curated to the best GitHub
+  repos (not only the CV shortlist), no em dashes in site copy, scribbled
+  dividers instead of straight section rules, GitHub-style nested tree
+  with scribbled guides, four seeded doodle styles (one unique mark per
+  poem), hover/focus CC BY-SA 4.0 explainer, Lucide icons, minimal
+  breadcrumb, smaller theme switch, reader edits the poem in place with
+  a pigeon send button posting drafts to the GitHub `forks` branch via
+  a Cloudflare Pages Function (email/copy only as fallback), a hidden
+  `/studio` owner page, and a Credits page for artwork licences plus
+  poem contributors with generated avatars. Awaiting judgement.
+- Stage 5 refinements: chart/tree/divider lines are smooth splines with
+  a fresh random seed on every load (no ruler-straight snappy segments),
+  homepage balanced across About/Words/Work, tree nodes show parent
+  credit with junction dots, the editor is uncaged (auto-growing text
+  identical to reading view) with Signature plus optional email/website
+  and a "See what changed" diff preview, Home nav item added, and each
+  contributor gets `/contributors/<slug>/` listing every version grouped
+  by poem with dates. `/studio` gained a full content index, quick-add
+  file generators, and one-click backup. Awaiting judgement.
+- Stage 6 refinements: fork warnings render in red (green on success),
+  `/studio` is password locked on Cloudflare via `STUDIO_PASSWORD`
+  middleware (fail-closed when unset), artwork fields live on poems and
+  projects (no separate artworks collection) with Credits gathering
+  artwork in use plus contributor pages, Quick Add removed because
+  Pages CMS is the add/edit/delete dashboard (studio keeps content
+  index with edit/file links, submission queue, and backup), and the
+  studio layout was reorganised into spaced dashboard, index, backup,
+  and protection sections. Awaiting judgement.
+- Stage 7 refinements: spacing tightened on all pages, homepage About
+  no longer repeats the hero intro or duplicates the footer Credits
+  link, `/studio` index collapsed into Needs attention (drafts) plus
+  per-type counts with expandable lists so it scales, contributor and
+  profile avatars use playful-avatars (MIT, seeded by name) with an
+  initials fallback, and a `wrangler.toml` plus README deploy guide
+  (GitHub repo, Cloudflare Pages via Git or Wrangler, the three
+  secrets, domain, Pages CMS connection) were added. Owner still
+  needs to create the repo and set secrets before going live.
+
+## Skills to use
+
+- `frontend-design` — deliberate, audience-specific design; avoid generic
+  defaults (cream + terracotta, near-black + neon, broadsheet hairlines,
+  card grids, all-caps labels, mono-by-default, arrows on every link).
+- `web-design-guidelines` — review built files against its rules
+  (`references/command.md` in that skill) and fix findings; report any
+  remaining issues in terse `file:line` form.
+- `vercel-composition-patterns` and `vercel-react-best-practices` — React
+  skills. This site is Astro + Svelte, so apply only the underlying
+  principles (keep state in the component that owns it, avoid boolean-prop
+  sprawl, keep bundles small, avoid unnecessary client JavaScript).
+  Do not add React for these skills.
+
+## Design direction: Parallel Paths (revised)
+
+- An editorial personal atlas: three routes on one map — Words (poems),
+  Systems (software/projects), About (background). The paths are navigation,
+  not decoration; they are visually distinct and occasionally intersect.
+- Not a scrapbook, notebook, paper-slip stack, terminal, or generic blog.
+  No hero-plus-card-grid, no gradients, no glass panels.
+- Palette (as proposed): dark ink `#151B1B`, light text `#E9E8DF`, reading
+  paper `#F3F0E7`, Words `#D47B60`, Systems `#8EA9A2`, About `#C7A56C`,
+  secondary text `#929A94`. Note: reading paper is confined to poem pages;
+  the homepage identity is the dark ink surface.
+- Type: Literata (poems/headings), IBM Plex Sans (interface), IBM Plex Mono
+  sparingly for dates/project metadata only.
+- Revisions to the supplied mock, to avoid generic template tells:
+  - No all-caps eyebrow labels, no `01/02/03` route numbering (routes are
+    not a sequence), no middle-dot meta strings, no arrows appended to links.
+  - Navigation must work without the diagram; the SVG map is sided by real
+    text links and is decorative for assistive tech.
+- Animation: official Motion package with Svelte 5, only for the route
+  diagram draw-in and route highlight. No custom animation engine, no
+  Three.js/WebGL. Honour `prefers-reduced-motion`; never animate poem text.
+- Mobile: the map becomes a compact vertical route list. Poems need no
+  swiping or tapping through stanzas.
+
+## Design
+
+- It should feel like Prabin, not a template.
+- Avoid hero-plus-cards layouts, purple gradients, and buzzwords.
+- Personal grounding (to be answered by Prabin, used in the chosen design, not invented):
+  - A place, object, or memory he loves:
+  - Three words for his mood:
+  - A site he likes, and why:
+- Poems must be comfortable to read on a phone: readable line length, type size,
+  line height, and margins on small screens.
+
+## Tech
+
+- Astro, with Svelte only where interaction is needed.
+- Host on Cloudflare Pages from GitHub.
+- All content lives in files editable through Pages CMS (`.pages.yml`):
+  poems, bio, projects, experience, links.
+- Poem fields: `title` (optional), `body`, `date`, `draft`.
+  - Keep line breaks and spacing exactly as written.
+  - Handle untitled poems gracefully.
+- Poems are CC BY-SA 4.0, shown with a link on every poem page.
+- Never change Prabin's words.
+- Include: Patreon link, sitemap, RSS, page titles, and social previews
+  (Open Graph / Twitter cards).
+
+## Privacy
+
+- Use his CV for work and education only.
+- Never publish or commit: birth date, home address, phone number, or the CV file itself.
+- Check files before publishing for any of the above.
+
+## Finish (only after a design is chosen and built)
+
+- Test on mobile and desktop with Playwright.
+- Write a short README in plain words:
+  - How to add a poem
+  - How to update his info
+  - How to connect the domain (`prabinpanta.com.np`) on Cloudflare Pages

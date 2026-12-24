@@ -1,0 +1,137 @@
+---
+import { formatDate, versionLabel } from '../lib/content';
+import type { DisplayNode } from '../lib/tree';
+import VersionTreeNode from './VersionTreeNode.astro';
+
+interface Props {
+  node: DisplayNode;
+  depth?: number;
+}
+
+const { node, depth = 0 } = Astro.props;
+const { version } = node;
+---
+
+<li class="tree-item">
+  {depth > 0 ? <span class="node-dot" aria-hidden="true"></span> : null}
+  <a class="tree-link" href={`/versions/${version.id}/`}>
+    <span class="tree-main">
+      <span class="tree-author">{version.data.author}</span>{' '}
+      <span class="tree-label serif">{versionLabel(version)}</span>
+      {version.data.sample ? <span class="sample-badge">Sample</span> : null}
+    </span>
+    <span class="tree-meta mono">
+      <time datetime={version.data.date.toISOString().slice(0, 10)}>
+        {formatDate(version.data.date)}
+      </time>
+      <span>{node.summary}</span>
+      <span>from {node.parentAuthor}</span>
+    </span>
+  </a>
+  {
+    node.children.length > 0 ? (
+      <ul class="tree-children">
+        {node.children.map((child) => (
+          <VersionTreeNode node={child} depth={depth + 1} />
+        ))}
+      </ul>
+    ) : null
+  }
+</li>
+
+<style>
+  .tree-item {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* GitHub-style tree guides, drawn as scribbles: a wavy vertical line
+     per nesting level with a short wavy elbow into each row. */
+  .tree-children {
+    position: relative;
+    margin: 0;
+    padding-left: 1.15rem;
+    list-style: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='24' viewBox='0 0 12 24'%3E%3Cpath d='M6 0 C2 6 10 12 6 18 C3 22 9 23 6 24' fill='none' stroke='%23929A94' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: repeat-y;
+    background-position: 0.52rem 0;
+    background-size: 12px 24px;
+  }
+
+  .tree-children > .tree-item::after {
+    content: '';
+    position: absolute;
+    top: 1.05rem;
+    left: -1.08rem;
+    width: 1.12rem;
+    height: 12px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='12' viewBox='0 0 14 12'%3E%3Cpath d='M0 6 C4 2 8 10 14 6' fill='none' stroke='%23929A94' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 14px 12px;
+    opacity: 0.85;
+  }
+
+  .node-dot {
+    position: absolute;
+    top: 1.32rem;
+    left: -1.15rem;
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    transform: translateX(-3.5px);
+    border: 2px solid var(--words);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .tree-link {
+    display: block;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.35rem 0.55rem 0.2rem;
+    text-decoration: none;
+    min-width: 0;
+  }
+
+  .tree-link:hover .tree-label {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .tree-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.55rem;
+    min-width: 0;
+  }
+
+  .tree-author {
+    font-weight: 600;
+  }
+
+  .tree-label {
+    font-size: 1.08rem;
+    overflow-wrap: break-word;
+  }
+
+  .sample-badge {
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .tree-meta {
+    display: block;
+    margin-top: 0.1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .tree-meta span {
+    margin-left: 0.7rem;
+  }
+</style>

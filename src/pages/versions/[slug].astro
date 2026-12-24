@@ -1,0 +1,336 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Scribble from '../../components/Scribble.astro';
+import VersionTree from '../../components/VersionTree.astro';
+import ScribbleDivider from '../../components/ScribbleDivider.astro';
+import LicenceNote from '../../components/LicenceNote.astro';
+import ForkEditor from '../../components/ForkEditor.svelte';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import {
+  POEM_AUTHOR,
+  getPublishedPoems,
+  getPublishedVersions,
+  poemLabel,
+  versionLabel,
+  formatDate,
+  type Version,
+} from '../../lib/content';
+import { countDescendants, displayTreeOf, lineageOf, parentInfoOf, versionKey } from '../../lib/tree';
+import { diffLines, diffCounts, highlightedHtml } from '../../lib/diff';
+import site from '../../data/site.json';
+
+export async function getStaticPaths() {
+  const versions = await getPublishedVersions();
+  return versions.map((version) => ({
+    params: { slug: version.id },
+    props: { version },
+  }));
+}
+
+interface Props {
+  version: Version;
+}
+
+const { version } = Astro.props;
+const poems = await getPublishedPoems();
+const versions = await getPublishedVersions();
+const poemMap = new Map(poems.map((poem) => [poem.id, poem]));
+const versionMap = new Map(versions.map((entry) => [entry.id, entry]));
+
+const parent = parentInfoOf(version, poemMap, versionMap);
+const lineage = lineageOf(version, poemMap, versionMap);
+const parentBody =
+  parent?.kind === 'poem'
+    ? poemMap.get(parent.slug)?.data.body
+    : parent
+      ? versionMap.get(parent.slug)?.data.body
+      : undefined;
+const segments = parentBody ? diffLines(parentBody, version.data.body) : [];
+const counts = diffCounts(segments);
+const removedLines = segments.filter((line) => line.type === 'remove');
+const childrenNodes = displayTreeOf(versionKey(version.id), poems, versions);
+const childCount = countDescendants(versionKey(version.id), versions);
+
+const heading = version.data.title?.trim() || `Version by ${version.data.author}`;
+const pageTitle = `${versionLabel(version)} | version by ${version.data.author}`;
+const description = versionLabel(version);
+const isoDate = version.data.date.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={pageTitle} description={description}>
+  <ReadingProgress />
+  <article class="version-article">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumbs">
+        {
+          lineage ? (
+            <li>
+              <a href={`/poems/${lineage.poem.id}/`}>{poemLabel(lineage.poem)}</a>
+            </li>
+          ) : null
+        }
+        {
+          lineage?.chain.map((entry) => (
+            <>
+              <li class="crumb-sep" aria-hidden="true">
+                <ChevronRight size={13} strokeWidth={2} />
+              </li>
+              <li>
+                {entry.id === version.id ? (
+                  <span aria-current="page">
+                    {entry.data.author}
+                    {entry.data.sample ? ' (sample)' : ''}
+                  </span>
+                ) : (
+                  <a href={`/versions/${entry.id}/`}>
+                    {entry.data.author}
+                    {entry.data.sample ? ' (sample)' : ''}
+                  </a>
+                )}
+              </li>
+            </>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="version-head-row">
+      <p class="version-date mono">
+        <time datetime={isoDate}>{formatDate(version.data.date)}</time>
+        {
+          version.data.sample ? (
+            <span class="sample-badge">Sample version</span>
+          ) : null
+        }
+      </p>
+      <span class="head-scribble">
+        <Scribble seed={version.id} branches={childCount} />
+      </span>
+    </div>
+
+    <h1>{heading}</h1>
+
+    <p class="credits">
+      {
+        parent ? (
+          <>
+            Based on{' '}
+            <a href={parent.href}>“{parent.label}”</a> by {parent.author}. Original
+            poem by {POEM_AUTHOR}. This version is by {version.data.author}, shared
+            under CC&nbsp;BY-SA&nbsp;4.0 with credit to every earlier author.
+          </>
+        ) : (
+          <>This version is by {version.data.author}, shared under CC&nbsp;BY-SA&nbsp;4.0 with credit to every earlier author.</>
+        )
+      }
+    </p>
+
+    <!-- Version text with added/changed lines highlighted, editable in
+         place from the reader. The parent text is untouched; removed
+         lines are listed under “What changed”. -->
+    <ForkEditor
+      parentLabel={versionLabel(version)}
+      parentAuthor={version.data.author}
+      parentPoemSlug={lineage?.poem.id ?? version.data.parentPoem}
+      parentVersionSlug={version.id}
+      parentBody={version.data.body}
+      displayHtml={highlightedHtml(segments)}
+      recipientEmail={site.email}
+      client:load
+    />
+
+    <ScribbleDivider />
+
+    <p class="version-licence">This version is licensed under <LicenceNote id="version-licence" />. Hover or focus the licence to see what it allows.</p>
+
+    <section class="changes-section" aria-labelledby="changes-title">
+      <h2 id="changes-title">What changed from the previous version</h2>
+      <p class="changes-summary">
+        Highlighted lines are new or changed. {counts.added} added, {counts.removed} removed.
+      </p>
+      {
+        removedLines.length > 0 ? (
+          <>
+            <h3>Removed lines</h3>
+            <ul class="removed-lines">
+              {removedLines.map((line) => (
+                <li>
+                  <del>{line.text.trim() ? line.text : '(blank line)'}</del>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p class="muted">No lines were removed.</p>
+        )
+      }
+    </section>
+
+    <section class="tree-section" aria-labelledby="forks-title">
+      <h2 id="forks-title">Forks of this version</h2>
+      {childrenNodes.length > 0 ? <VersionTree nodes={childrenNodes} /> : (
+        <p class="muted">Nobody has forked this version yet. It is the end of its branch: for now.</p>
+      )}
+    </section>
+
+    <p class="back-link">
+      {
+        lineage ? (
+          <a href={`/poems/${lineage.poem.id}/`}>Back to the original poem</a>
+        ) : null
+      }
+      <a href="/poems">All poems</a>
+    </p>
+  </article>
+
+  <style>
+    .version-article {
+      max-width: 43rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.3rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      overflow: hidden;
+    }
+
+    .breadcrumbs li {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .breadcrumbs li > a,
+    .breadcrumbs li > span {
+      display: block;
+      max-width: 8.5rem;
+      padding: 0.45rem 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .breadcrumbs .crumb-sep {
+      flex: none;
+      color: var(--muted);
+    }
+
+    .version-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .version-date {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.8rem;
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .sample-badge {
+      padding: 0.1rem 0.5rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .head-scribble {
+      flex: none;
+      width: 4rem;
+    }
+
+    h1 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(1.9rem, 6vw, 2.7rem);
+    }
+
+    .credits {
+      margin: 0 0 2rem;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .version-licence {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .changes-section,
+    .tree-section {
+      margin-top: 2.25rem
+    }
+
+    .changes-section h2,
+    .tree-section h2 {
+      margin: 0 0 1rem;
+      font-size: 1.5rem;
+    }
+
+    .changes-section h3 {
+      margin: 1.5rem 0 0.75rem;
+      font-size: 1.15rem;
+    }
+
+    .changes-summary {
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .removed-lines {
+      margin: 0;
+      padding-left: 1.4rem;
+    }
+
+    .removed-lines li {
+      margin: 0.3rem 0;
+      overflow-wrap: break-word;
+    }
+
+    .removed-lines del {
+      color: var(--muted);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .back-link {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.5rem;
+      margin: 3rem 0 0;
+    }
+
+    .back-link a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
+      font-weight: 500;
+    }
+
+    @media (min-width: 48rem) {
+      .version-article {
+        padding: 2rem 2rem 4rem;
+      }
+    }
+  </style>
+</BaseLayout>

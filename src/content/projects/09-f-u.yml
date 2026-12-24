@@ -1,0 +1,8 @@
+name: F-U
+description: GitHub follow and unfollow program that automatically follows back users who follow you, unfollows those who unfollowed you, and checks for updates daily.
+contribution: Designed and built the automation.
+technologies:
+  - Python
+year: 2026
+repository: https://github.com/prabinpanta0/F-U
+draft: false

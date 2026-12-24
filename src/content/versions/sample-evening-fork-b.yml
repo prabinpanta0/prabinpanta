@@ -1,0 +1,20 @@
+# Sample version for design testing only, clearly labelled on the site.
+# Forked from sample-evening-fork-a, not directly from the original poem.
+author: Jonas Reader
+sample: true
+date: 2026-12-22
+draft: false
+parentPoem: sample-evening-path
+parentVersion: sample-evening-fork-a
+body: |+
+  The path home narrows after rain,
+  puddles borrowing the streetlights.
+  A bicycle bell fading behind me,
+  and nobody in a hurry.
+
+    The river keeps its own time,
+  slow and sure under the bridge,
+  saying it again.
+
+  The lamps come on one by one,
+  and the road lets us go gently.

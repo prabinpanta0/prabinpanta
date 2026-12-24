@@ -1,0 +1,695 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ScribbleDivider from '../components/ScribbleDivider.astro';
+import { getCollection } from 'astro:content';
+import GitFork from '@lucide/astro/icons/git-fork';
+import LayoutDashboard from '@lucide/astro/icons/layout-dashboard';
+import ShieldCheck from '@lucide/astro/icons/shield-check';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Download from '@lucide/astro/icons/download';
+import { poemLabel, versionLabel } from '../lib/content';
+import site from '../data/site.json';
+
+// Hidden owner page: not linked from navigation, excluded from the
+// sitemap, marked noindex, and locked by STUDIO_PASSWORD on the live
+// site (see functions/_middleware.js). Bookmark this address.
+//
+// What this page does:
+// - Explains and links to Pages CMS, the dashboard where every poem,
+//   project, version, and setting is added, edited, or deleted through
+//   forms. Saving there commits to GitHub; Cloudflare publishes.
+// - Lists reader submissions waiting on the GitHub forks branch.
+// - Summarises content by type with drafts up front, so the page stays
+//   calm no matter how much content accumulates. Full lists sit inside
+//   collapsed groups, one row per entry with edit/file links.
+// - Downloads a full JSON backup of all content in one click.
+const poems = await getCollection('poems');
+const versions = await getCollection('versions');
+const projects = await getCollection('projects');
+const experience = await getCollection('experience');
+const education = await getCollection('education');
+const repoMatch = site.repoUrl?.match(/github\.com\/([^/\s]+)\/([^/\s]+)/);
+const repoSlug = repoMatch ? `${repoMatch[1]}/${repoMatch[2]}` : '';
+const countDrafts = <T extends { data: { draft?: boolean } }>(entries: T[]) =>
+  entries.filter((entry) => entry.data.draft).length;
+
+interface ContentRow {
+  kind: string;
+  label: string;
+  status: string;
+  viewHref: string | null;
+  filePath: string;
+}
+
+const contentRows: ContentRow[] = [
+  ...poems.map((entry) => ({
+    kind: 'Poem',
+    label: poemLabel(entry),
+    status: entry.data.draft ? 'Draft' : 'Published',
+    viewHref: entry.data.draft ? null : `/poems/${entry.id}/`,
+    filePath: `src/content/poems/${entry.id}.yml`,
+  })),
+  ...versions.map((entry) => ({
+    kind: 'Version',
+    label: `${versionLabel(entry)} by ${entry.data.author}`,
+    status: entry.data.draft ? 'Draft' : entry.data.sample ? 'Published (sample)' : 'Published',
+    viewHref: entry.data.draft ? null : `/versions/${entry.id}/`,
+    filePath: `src/content/versions/${entry.id}.yml`,
+  })),
+  ...projects.map((entry) => ({
+    kind: 'Project',
+    label: entry.data.name,
+    status: entry.data.draft ? 'Draft' : 'Published',
+    viewHref: entry.data.draft ? null : '/work',
+    filePath: `src/content/projects/${entry.id}.yml`,
+  })),
+  ...experience.map((entry) => ({
+    kind: 'Experience',
+    label: `${entry.data.role} at ${entry.data.organization}`,
+    status: entry.data.draft ? 'Draft' : 'Published',
+    viewHref: entry.data.draft ? null : '/about',
+    filePath: `src/content/experience/${entry.id}.yml`,
+  })),
+  ...education.map((entry) => ({
+    kind: 'Education',
+    label: entry.data.qualification,
+    status: entry.data.draft ? 'Draft' : 'Published',
+    viewHref: entry.data.draft ? null : '/about',
+    filePath: `src/content/education/${entry.id}.yml`,
+  })),
+];
+
+const drafts = contentRows.filter((row) => row.status === 'Draft');
+const kindGroups = ['Poem', 'Version', 'Project', 'Experience', 'Education'].map((kind) => {
+  const rows = contentRows.filter((row) => row.kind === kind);
+  const plural =
+    kind === 'Experience'
+      ? 'Experience'
+      : kind === 'Education'
+        ? 'Education'
+        : `${kind}s`;
+  return {
+    kind,
+    plural,
+    rows,
+    published: rows.filter((row) => row.status.startsWith('Published')).length,
+    drafts: rows.filter((row) => row.status === 'Draft').length,
+  };
+});
+
+const backupData = { poems, versions, projects, experience, education };
+---
+
+<BaseLayout
+  title="Studio | Prabin Panta"
+  description="Owner studio for prabinpanta.com.np."
+  noindex={true}
+>
+  <div class="page">
+    <p class="studio-note mono">Owner studio. Password locked on the live site. Bookmark this page.</p>
+    <h1>Studio</h1>
+    <p class="lede">
+      Your control room. Day-to-day adding, editing, and deleting happens in Pages
+      CMS forms. This page shows what needs attention, who is waiting for review,
+      and how the whole site is doing at a glance.
+    </p>
+
+    <div class="cards">
+      <section class="card">
+        <span class="card-icon" aria-hidden="true"><LayoutDashboard size={20} /></span>
+        <h2>Pages CMS dashboard</h2>
+        <p>
+          Pages CMS is a separate dashboard website made for sites like this one. You
+          sign in to it with GitHub, connect this repository once, and it shows forms
+          instead of files: add a poem, edit your bio, fix a project, delete an entry.
+          Saving a form commits the change to GitHub and Cloudflare publishes it.
+          Visitors never see it, and you never open code.
+        </p>
+        <p class="card-link">
+          <a href="https://app.pagescms.org/" target="_blank" rel="noopener noreferrer">
+            Open Pages CMS <span aria-hidden="true"><ArrowUpRight size={15} /></span>
+          </a>
+        </p>
+        <dl class="counts">
+          <div><dt>Poems</dt><dd>{poems.length} ({countDrafts(poems)} drafts)</dd></div>
+          <div><dt>Versions</dt><dd>{versions.length} ({countDrafts(versions)} drafts)</dd></div>
+          <div><dt>Projects</dt><dd>{projects.length} ({countDrafts(projects)} drafts)</dd></div>
+        </dl>
+      </section>
+
+      <section class="card" id="studio-pending" data-repo={repoSlug}>
+        <span class="card-icon" aria-hidden="true"><GitFork size={20} /></span>
+        <h2>Reader versions waiting</h2>
+        <p>
+          “Make it yours” submissions from the poem pages land here as draft files on
+          the <span class="mono">forks</span> branch, with a pull request to review.
+          Nothing appears on the site until you approve it.
+        </p>
+        <p class="card-status" id="pending-status" aria-live="polite">
+          Checking the forks branch…
+        </p>
+        <ul class="pending-list" id="pending-list"></ul>
+        <p class="card-note">
+          To approve one: merge its pull request on GitHub, then open Pages CMS under
+          Poem versions and turn Draft off. To reject it, close the pull request.
+        </p>
+      </section>
+    </div>
+
+    <ScribbleDivider />
+
+    <section class="studio-section" aria-labelledby="attention-title">
+      <h2 id="attention-title">Needs attention</h2>
+      {
+        drafts.length > 0 ? (
+          <ul class="draft-list">
+            {drafts.map((row) => (
+              <li class="draft-row">
+                <span class="content-kind mono">{row.kind}</span>
+                <span class="draft-label">{row.label}</span>
+                <span class="draft-status">{row.status}</span>
+                <span class="draft-actions">
+                  <a href="https://app.pagescms.org/" target="_blank" rel="noopener noreferrer">
+                    Edit in Pages CMS
+                  </a>
+                  {repoSlug ? (
+                    <a
+                      href={`https://github.com/${repoSlug}/blob/main/${row.filePath}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      File on GitHub
+                    </a>
+                  ) : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">No drafts waiting. Everything on the site is published.</p>
+        )
+      }
+    </section>
+
+    <section class="studio-section" aria-labelledby="by-type-title">
+      <h2 id="by-type-title">Everything on the site, by type</h2>
+      <p class="section-intro">
+        Counts first. Open a group only when you need a specific entry: each row
+        links to the live page, the Pages CMS editor, and its file on GitHub.
+      </p>
+      <div class="kind-grid">
+        {
+          kindGroups.map((group) => (
+            <section class="kind-card">
+              <h3>{group.plural}</h3>
+              <p class="kind-counts">
+                {group.published} published
+                {group.drafts > 0 ? `, ${group.drafts} draft${group.drafts === 1 ? '' : 's'}` : ''}
+              </p>
+              {group.rows.length > 0 ? (
+                <details class="kind-details">
+                  <summary>Show all {group.rows.length}</summary>
+                  <ul class="kind-list">
+                    {group.rows.map((row) => (
+                      <li class="kind-row">
+                        {row.viewHref ? (
+                          <a class="kind-label" href={row.viewHref}>{row.label}</a>
+                        ) : (
+                          <span class="kind-label">{row.label}</span>
+                        )}
+                        <span class="kind-status">{row.status}</span>
+                        <span class="kind-actions">
+                          <a href="https://app.pagescms.org/" target="_blank" rel="noopener noreferrer">
+                            Edit
+                          </a>
+                          {repoSlug ? (
+                            <a
+                              href={`https://github.com/${repoSlug}/blob/main/${row.filePath}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              File
+                            </a>
+                          ) : null}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : (
+                <p class="kind-empty">None yet.</p>
+              )}
+            </section>
+          ))
+        }
+      </div>
+    </section>
+
+    <ScribbleDivider />
+
+    <div class="cards">
+      <section class="card">
+        <span class="card-icon" aria-hidden="true"><Download size={20} /></span>
+        <h2>Backup</h2>
+        <p>One JSON file with every poem, version, project, job, and degree on the site.</p>
+        <p class="card-link">
+          <button type="button" id="backup-btn">
+            <span aria-hidden="true"><Download size={16} /></span> Download backup (JSON)
+          </button>
+        </p>
+        <p class="card-status" id="backup-status" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <span class="card-icon" aria-hidden="true"><ShieldCheck size={20} /></span>
+        <h2>Protection and setup</h2>
+        <ul class="check-list">
+          <li>
+            Studio password: set the <span class="mono">STUDIO_PASSWORD</span> secret in
+            Cloudflare. Until it is set, this page stays locked on the live site.
+            Sign in with username <span class="mono">studio</span>.
+          </li>
+          <li>
+            Repository URL in Site settings: {repoSlug ? 'done' : 'not yet. Add it in Pages CMS so submission files and GitHub links work here.'}
+          </li>
+          <li>
+            Direct reader sending: set <span class="mono">GITHUB_TOKEN</span> and{' '}
+            <span class="mono">GITHUB_REPO</span> secrets in Cloudflare.
+          </li>
+          <li>Pages CMS connected to this repository.</li>
+        </ul>
+        <p class="card-note">
+          Secrets live only in Cloudflare. They are never in this codebase, and local
+          previews have no lock because they never leave your machine.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script type="application/json" id="studio-backup-data" set:html={JSON.stringify(backupData)} />
+
+  <script is:inline>
+    (function () {
+      function download(filename, text, type) {
+        var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      var backupBtn = document.getElementById('backup-btn');
+      var backupStatus = document.getElementById('backup-status');
+      if (backupBtn) {
+        backupBtn.addEventListener('click', function () {
+          var data = document.getElementById('studio-backup-data');
+          if (!data) return;
+          download('prabinpanta-content-backup.json', data.textContent || '{}', 'application/json');
+          if (backupStatus) backupStatus.textContent = 'Backup downloaded.';
+        });
+      }
+
+      var card = document.getElementById('studio-pending');
+      var pendingStatus = document.getElementById('pending-status');
+      var pendingList = document.getElementById('pending-list');
+      if (card && pendingStatus && pendingList) {
+        var repo = card.dataset.repo || '';
+        if (!repo) {
+          pendingStatus.textContent =
+            'Add this site repository URL in Site settings (Pages CMS) to see submissions here.';
+        } else {
+          fetch('https://api.github.com/repos/' + repo + '/contents/src/content/versions?ref=forks', {
+            headers: { accept: 'application/vnd.github+json' },
+          })
+            .then(function (res) {
+              if (res.status === 404) {
+                pendingStatus.textContent =
+                  'No forks branch yet. The first reader submission on the live site creates it.';
+                return null;
+              }
+              if (!res.ok) throw new Error(String(res.status));
+              return res.json();
+            })
+            .then(function (files) {
+              if (!files) return;
+              if (!files.length) {
+                pendingStatus.textContent = 'The forks branch exists but holds no versions yet.';
+                return;
+              }
+              pendingStatus.textContent = files.length + ' submission file(s) waiting for review:';
+              files.forEach(function (file) {
+                var li = document.createElement('li');
+                var a = document.createElement('a');
+                a.href =
+                  'https://github.com/' +
+                  repo +
+                  '/blob/forks/src/content/versions/' +
+                  encodeURIComponent(file.name);
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = file.name;
+                li.appendChild(a);
+                pendingList.appendChild(li);
+              });
+            })
+            .catch(function () {
+              pendingStatus.textContent =
+                'Could not reach GitHub just now. Reader submissions also arrive as pull requests.';
+            });
+        }
+      }
+    })();
+  </script>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    .studio-note {
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.6rem);
+    }
+
+    .lede {
+      margin: 1rem 0 2.25rem;
+      max-width: 44rem;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.65;
+      text-wrap: pretty;
+    }
+
+    .cards {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .card {
+      padding: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .card-icon {
+      display: inline-flex;
+      color: var(--words);
+    }
+
+    .card h2 {
+      margin: 0.8rem 0 0.7rem;
+      font-size: 1.45rem;
+    }
+
+    .card p {
+      margin: 0 0 0.9rem;
+      line-height: 1.6;
+      text-wrap: pretty;
+    }
+
+    .card-link a,
+    .card-link button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
+      font: inherit;
+      font-weight: 600;
+      background: none;
+      border: 0;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    .card-link a:hover,
+    .card-link button:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    .card-note {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .card-status {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .pending-list,
+    .check-list {
+      margin: 0 0 0.9rem;
+      padding-left: 1.3rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .pending-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.3rem 0;
+      overflow-wrap: anywhere;
+    }
+
+    .counts {
+      display: grid;
+      gap: 0.5rem;
+      margin: 1rem 0 0;
+    }
+
+    .counts div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 1rem;
+      align-items: baseline;
+    }
+
+    .counts dt {
+      font-weight: 600;
+    }
+
+    .counts dd {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .studio-section {
+      margin-bottom: 2.75rem;
+      min-width: 0;
+    }
+
+    .studio-section h2 {
+      margin: 0 0 1.1rem;
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
+    }
+
+    .section-intro {
+      margin: 0 0 1.5rem;
+      max-width: 44rem;
+      color: var(--muted);
+      line-height: 1.6;
+      text-wrap: pretty;
+    }
+
+    .draft-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-width: 56rem;
+    }
+
+    .draft-row {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+      gap: 0.3rem 1rem;
+      align-items: center;
+      padding: 0.65rem 0.5rem;
+      border-radius: 8px;
+      min-width: 0;
+      transition: background-color 160ms ease;
+    }
+
+    .draft-row:hover {
+      background: var(--surface);
+    }
+
+    .content-kind {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .draft-label {
+      overflow-wrap: break-word;
+      min-width: 0;
+      font-weight: 500;
+    }
+
+    .draft-status {
+      color: var(--words);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .draft-actions {
+      grid-column: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.15rem 1.3rem;
+    }
+
+    .draft-actions a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.25rem 0;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .kind-grid {
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .kind-card {
+      padding: 1.25rem 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .kind-card h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.3rem;
+    }
+
+    .kind-counts {
+      margin: 0 0 0.4rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .kind-details summary {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kind-list {
+      margin: 0.6rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.15rem;
+    }
+
+    .kind-details:not([open]) > .kind-list {
+      display: none;
+    }
+
+    .kind-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.15rem 1rem;
+      align-items: baseline;
+      padding: 0.45rem 0.4rem;
+      border-radius: 6px;
+      min-width: 0;
+    }
+
+    .kind-row:hover {
+      background: var(--bg);
+    }
+
+    .kind-label {
+      overflow-wrap: break-word;
+      min-width: 0;
+      font-size: 0.95rem;
+    }
+
+    a.kind-label {
+      color: inherit;
+      font-weight: 500;
+    }
+
+    .kind-status {
+      color: var(--muted);
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .kind-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.1rem 1.2rem;
+    }
+
+    .kind-actions a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.25rem;
+      padding: 0.15rem 0;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .kind-empty {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    @media (min-width: 48rem) {
+      .page {
+        padding-inline: 2rem;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+      }
+
+      .kind-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .draft-row {
+        grid-template-columns: 5.5rem minmax(0, 1fr) auto auto;
+      }
+
+      .draft-actions {
+        grid-column: auto;
+      }
+    }
+  </style>
+</BaseLayout>

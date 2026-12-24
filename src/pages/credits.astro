@@ -1,0 +1,509 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContributorAvatar from '../components/ContributorAvatar.astro';
+import Scribble from '../components/Scribble.astro';
+import ScribbleDivider from '../components/ScribbleDivider.astro';
+import LicenceNote from '../components/LicenceNote.astro';
+import {
+  getPublishedPoems,
+  getPublishedProjects,
+  getPublishedVersions,
+  poemLabel,
+  slugifyContributor,
+  type Version,
+} from '../lib/content';
+import site from '../data/site.json';
+
+const poems = await getPublishedPoems();
+const projects = await getPublishedProjects();
+const versions = await getPublishedVersions();
+const poemById = new Map(poems.map((poem) => [poem.id, poem]));
+
+// Poem contributors: one row per version author, with the poems they
+// worked on and a link to their full contribution page.
+interface Contributor {
+  name: string;
+  versions: Version[];
+}
+
+const contributorMap = new Map<string, Contributor>();
+for (const version of versions) {
+  const existing = contributorMap.get(version.data.author);
+  if (existing) {
+    existing.versions.push(version);
+  } else {
+    contributorMap.set(version.data.author, { name: version.data.author, versions: [version] });
+  }
+}
+const contributors = [...contributorMap.values()]
+  .map((contributor) => ({
+    ...contributor,
+    latest: contributor.versions.reduce((a, b) => (a.data.date > b.data.date ? a : b)),
+    poemLabels: [
+      ...new Set(
+        contributor.versions.map((version) => {
+          const poem = poemById.get(version.data.parentPoem.trim());
+          return poem ? poemLabel(poem) : version.data.parentPoem.trim();
+        }),
+      ),
+    ],
+  }))
+  .sort((a, b) => b.versions.length - a.versions.length || a.name.localeCompare(b.name));
+
+// Artwork in use: pictures attached to poems and projects, gathered
+// here with creators and licences. The site doodles are artwork too:
+// generated in code by Prabin Panta, credited on every page they mark.
+interface ArtEntry {
+  key: string;
+  title: string;
+  creator: string;
+  licence: string;
+  image?: string;
+  imageAlt: string;
+  usedLabel: string;
+  href: string;
+}
+
+const artEntries: ArtEntry[] = [
+  ...poems
+    .filter((poem) => poem.data.image || poem.data.artCreator)
+    .map((poem) => ({
+      key: `poem-${poem.id}`,
+      title: poem.data.artTitle?.trim() || `${poemLabel(poem)} picture`,
+      creator: poem.data.artCreator?.trim() || 'Creator not credited yet',
+      licence: poem.data.artLicence?.trim() || '',
+      image: poem.data.image,
+      imageAlt: poem.data.imageAlt ?? poem.data.artTitle ?? 'Picture for this poem',
+      usedLabel: poemLabel(poem),
+      href: `/poems/${poem.id}/`,
+    })),
+  ...projects
+    .filter((project) => project.data.image || project.data.artCreator)
+    .map((project) => ({
+      key: `project-${project.id}`,
+      title: project.data.artTitle?.trim() || `${project.data.name} picture`,
+      creator: project.data.artCreator?.trim() || 'Creator not credited yet',
+      licence: project.data.artLicence?.trim() || '',
+      image: project.data.image,
+      imageAlt: project.data.imageAlt ?? project.data.artTitle ?? `Picture for ${project.data.name}`,
+      usedLabel: project.data.name,
+      href: '/work',
+    })),
+];
+
+const artistName = site.artistName?.trim() || 'Artist collaborator';
+const artistNote =
+  site.artistNote?.trim() ||
+  'Drawings commissioned for poems will appear here with the artist\u2019s name and the licence for each piece.';
+---
+
+<BaseLayout
+  title="Credits | Prabin Panta"
+  description="Artwork, licences, and the people behind drawings and poem versions on this site."
+>
+  <div class="page">
+    <h1>Credits</h1>
+    <p class="lede">
+      Who made what, where it is used, and under which licence. Pictures live on the
+      poems and projects they belong to; this page gathers them together.
+    </p>
+
+    <div class="creators">
+      <article class="creator-card">
+        <span class="creator-avatar">
+          <ContributorAvatar seed="Prabin Panta" label="Prabin Panta" />
+        </span>
+        <div class="creator-text">
+          <h2>Prabin Panta</h2>
+          <p>Words, code, and this site.</p>
+        </div>
+      </article>
+      <article class="creator-card">
+        <span class="creator-avatar">
+          <ContributorAvatar
+            seed={artistName}
+            label={artistName}
+            initials={site.artistName?.trim() ? undefined : '?'}
+          />
+        </span>
+        <div class="creator-text">
+          <h2>{artistName}</h2>
+          <p>{artistNote}</p>
+        </div>
+      </article>
+    </div>
+
+    <ScribbleDivider />
+
+    <section id="artwork" aria-labelledby="artwork-title">
+      <h2 id="artwork-title">Artwork in use</h2>
+      <p class="section-intro">
+        Every picture on the site is credited where it appears. This list gathers
+        them with their creators and licences, including the doodles drawn in code.
+      </p>
+      <ul class="artwork-list">
+        <li class="artwork-row">
+          <span class="artwork-thumb">
+            <Scribble seed="site-doodles" branches={3} />
+          </span>
+          <span class="artwork-main">
+            <span class="artwork-title">Scribbles, route lines, and tree guides</span>
+            <span class="artwork-creator">By Prabin Panta, generated in code</span>
+            <span class="artwork-used">Used across this site</span>
+          </span>
+          <span class="artwork-licence">
+            Licence: <LicenceNote id="doodles-licence" />
+          </span>
+        </li>
+        {
+          artEntries.map((entry) => (
+            <li class="artwork-row">
+              {entry.image ? (
+                <img
+                  class="artwork-image"
+                  src={entry.image}
+                  alt={entry.imageAlt}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                />
+              ) : (
+                <span class="artwork-thumb">
+                  <Scribble seed={entry.key} branches={0} />
+                </span>
+              )}
+              <span class="artwork-main">
+                <span class="artwork-title">{entry.title}</span>
+                <span class="artwork-creator">By {entry.creator}</span>
+                <span class="artwork-used">
+                  Used on <a href={entry.href}>{entry.usedLabel}</a>
+                </span>
+              </span>
+              <span class="artwork-licence">
+                {entry.licence ? (
+                  <>
+                    Licence:{' '}
+                    {entry.licence.includes('BY-SA') ? (
+                      <LicenceNote id={`art-${entry.key}`} />
+                    ) : (
+                      <span>{entry.licence}</span>
+                    )}
+                  </>
+                ) : (
+                  'Licence not credited yet'
+                )}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        artEntries.length === 0 ? (
+          <p class="empty">
+            No commissioned pictures published yet. When a poem or project gets a
+            picture, it will appear on that page and be listed here with its creator
+            and licence.
+          </p>
+        ) : null
+      }
+    </section>
+
+    <ScribbleDivider />
+
+    <section aria-labelledby="contributors-title">
+      <h2 id="contributors-title">Poem contributors</h2>
+      <p class="section-intro">
+        Readers whose versions of poems are published here. Every version keeps
+        credit to all earlier authors, all the way back to the original.
+      </p>
+      {
+        contributors.length > 0 ? (
+          <ul class="contributor-list">
+            {contributors.map((contributor) => (
+              <li class="contributor-row">
+                <span class="contributor-avatar">
+                  <ContributorAvatar seed={contributor.name} label={contributor.name} />
+                </span>
+                <span class="contributor-main">
+                  <a class="contributor-name contributor-name-link" href={`/contributors/${slugifyContributor(contributor.name)}/`}>
+                    {contributor.name}
+                  </a>
+                  <span class="contributor-meta">
+                    {contributor.versions.length} published{' '}
+                    {contributor.versions.length === 1 ? 'version' : 'versions'}
+                    {contributor.latest.data.sample ? ' · sample' : ''}
+                  </span>
+                  <span class="contributor-poems">
+                    On {contributor.poemLabels.join(', ')}
+                  </span>
+                </span>
+                <span class="contributor-actions">
+                  <a class="contributor-link" href={`/versions/${contributor.latest.id}/`}>
+                    Latest version
+                  </a>
+                  <a class="contributor-link" href={`/contributors/${slugifyContributor(contributor.name)}/`}>
+                    View all contributions
+                  </a>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">No reader versions published yet. Be the first to fork a poem.</p>
+        )
+      }
+    </section>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    .lede {
+      margin: 1rem 0 2.5rem;
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 42rem;
+      text-wrap: pretty;
+    }
+
+    .creators {
+      display: grid;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .creator-card {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .creator-avatar {
+      flex: none;
+      width: 4.5rem;
+    }
+
+    .creator-text h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.45rem;
+    }
+
+    .creator-text p {
+      margin: 0;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    section {
+      margin-bottom: 1rem;
+      min-width: 0;
+      scroll-margin-top: 5.5rem;
+    }
+
+    section h2 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+    }
+
+    .section-intro {
+      margin: 0 0 1.75rem;
+      max-width: 42rem;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .artwork-list,
+    .contributor-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-width: 56rem;
+    }
+
+    .artwork-row {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr);
+      gap: 0.4rem 1.1rem;
+      align-items: center;
+      padding: 0.85rem 0.5rem;
+      border-radius: 8px;
+      min-width: 0;
+      transition: background-color 160ms ease;
+    }
+
+    .artwork-row:hover {
+      background: var(--surface);
+    }
+
+    .artwork-thumb {
+      width: 5rem;
+      min-width: 0;
+    }
+
+    .artwork-image {
+      display: block;
+      width: 5rem;
+      height: 3.4rem;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .artwork-main {
+      display: grid;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .artwork-title {
+      font-weight: 600;
+      overflow-wrap: break-word;
+    }
+
+    .artwork-creator,
+    .artwork-used {
+      color: var(--muted);
+      font-size: 0.94rem;
+      overflow-wrap: break-word;
+    }
+
+    .artwork-licence {
+      grid-column: 2;
+      font-size: 0.94rem;
+    }
+
+    .contributor-row {
+      display: grid;
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      gap: 0.35rem 1rem;
+      align-items: center;
+      padding: 0.8rem 0.5rem;
+      border-radius: 8px;
+      min-width: 0;
+      transition: background-color 160ms ease;
+    }
+
+    .contributor-row:hover {
+      background: var(--surface);
+    }
+
+    .contributor-avatar {
+      width: 3.5rem;
+      min-width: 0;
+    }
+
+    .contributor-main {
+      min-width: 0;
+    }
+
+    .contributor-name {
+      display: block;
+      font-weight: 600;
+      overflow-wrap: break-word;
+    }
+
+    .contributor-name-link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .contributor-name-link:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    .contributor-meta {
+      display: block;
+      margin-top: 0.1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .contributor-poems {
+      display: block;
+      margin-top: 0.2rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      overflow-wrap: break-word;
+    }
+
+    .contributor-actions {
+      grid-column: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.2rem 1.4rem;
+      min-width: 0;
+    }
+
+    .contributor-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
+      font-weight: 500;
+      justify-self: start;
+    }
+
+    .empty {
+      color: var(--muted);
+      max-width: 42rem;
+      margin-top: 1.25rem;
+      text-wrap: pretty;
+    }
+
+    @media (min-width: 48rem) {
+      .page {
+        padding-inline: 2rem;
+      }
+
+      .creators {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .artwork-row {
+        grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+      }
+
+      .artwork-thumb {
+        width: 6.5rem;
+      }
+
+      .artwork-image {
+        width: 6.5rem;
+        height: 4.4rem;
+      }
+
+      .artwork-licence {
+        grid-column: auto;
+        justify-self: end;
+        text-align: right;
+      }
+
+      .contributor-row {
+        grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+      }
+
+      .contributor-actions {
+        grid-column: auto;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.15rem;
+      }
+    }
+  </style>
+</BaseLayout>

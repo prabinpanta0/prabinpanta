@@ -1,0 +1,270 @@
+---
+import '@fontsource/literata/latin-400.css';
+import '@fontsource/literata/latin-400-italic.css';
+import '@fontsource/literata/latin-600.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles/global.css';
+import site from '../data/site.json';
+import Sun from '@lucide/astro/icons/sun';
+import Moon from '@lucide/astro/icons/moon';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.svg', Astro.site);
+const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(new Date());
+const patreonUrl = site.patreonUrl?.trim();
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#151B1B" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', '#F3F0E7');
+        }
+      } catch {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Prabin Panta : Poems" href="/rss.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Prabin Panta" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script is:inline type="module" src="/playful-avatars.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <a class="brand serif" href="/">Prabin Panta</a>
+      <div class="header-actions">
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/poems">Poems</a></li>
+            <li><a href="/work">Work</a></li>
+            <li><a href="/about">About</a></li>
+            {
+              patreonUrl ? (
+                <li>
+                  <a href={patreonUrl} target="_blank" rel="noopener noreferrer">
+                    Patreon
+                  </a>
+                </li>
+              ) : null
+            }
+          </ul>
+        </nav>
+        <button id="theme-toggle" type="button" aria-label="Switch to light theme">
+          <span class="icon-to-light" aria-hidden="true"><Sun size={16} strokeWidth={2} /></span>
+          <span class="icon-to-dark" aria-hidden="true"><Moon size={16} strokeWidth={2} /></span>
+          <span id="theme-toggle-label">Light theme</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <nav aria-label="Footer">
+        <ul class="nav-list">
+          <li><a href="/poems">Poems</a></li>
+          <li><a href="/work">Work</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/credits">Credits</a></li>
+          <li><a href="/rss.xml">RSS feed</a></li>
+        </ul>
+      </nav>
+      <p class="footer-note">© <span translate="no">{year}</span> <span translate="no">Prabin Panta</span>. Poems are licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC&nbsp;BY-SA&nbsp;4.0</a>.</p>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var button = document.getElementById('theme-toggle');
+        if (!button) return;
+        function sync() {
+          var light = document.documentElement.dataset.theme === 'light';
+          button.setAttribute(
+            'aria-label',
+            light ? 'Switch to dark theme' : 'Switch to light theme',
+          );
+          var label = document.getElementById('theme-toggle-label');
+          if (label) label.textContent = light ? 'Dark theme' : 'Light theme';
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', light ? '#F3F0E7' : '#151B1B');
+        }
+        button.addEventListener('click', function () {
+          var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch {}
+          sync();
+        });
+        sync();
+      })();
+    </script>
+
+    <style>
+      .site-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1.5rem;
+        max-width: 76rem;
+        margin: 0 auto;
+        padding: 0.8rem 1.25rem;
+      }
+
+      .brand {
+        font-size: 1.3rem;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 0.35rem 0;
+      }
+
+      .brand:hover {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.18em;
+      }
+
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+      }
+
+      .nav-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .nav-list a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0.35rem 0.6rem;
+        text-decoration: none;
+      }
+
+      .nav-list a:hover {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.18em;
+      }
+
+      #theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 2.75rem;
+        padding: 0.35rem 0.65rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--fg);
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 160ms ease, background-color 160ms ease;
+      }
+
+      #theme-toggle svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      #theme-toggle:hover {
+        border-color: var(--muted);
+        background: var(--surface);
+      }
+
+      #theme-toggle .icon-to-light,
+      #theme-toggle .icon-to-dark {
+        display: inline-flex;
+        flex: none;
+      }
+
+      [data-theme='dark'] #theme-toggle .icon-to-dark {
+        display: none;
+      }
+
+      [data-theme='light'] #theme-toggle .icon-to-light {
+        display: none;
+      }
+
+      .site-footer {
+        max-width: 76rem;
+        margin: 0 auto;
+        padding: 1.5rem 1.25rem 2.25rem;
+      }
+
+      .footer-note {
+        margin: 1rem 0 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      @media (max-width: 47.999rem) {
+        .header-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        #theme-toggle {
+          margin-left: auto;
+          padding: 0.45rem 0.55rem;
+        }
+
+        #theme-toggle-label {
+          display: none;
+        }
+      }
+
+      @media (min-width: 48rem) {
+        .site-header,
+        .site-footer {
+          padding-inline: 2rem;
+        }
+      }
+    </style>
+  </body>
+</html>

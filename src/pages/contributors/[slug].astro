@@ -1,0 +1,275 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContributorAvatar from '../../components/ContributorAvatar.astro';
+import ScribbleDivider from '../../components/ScribbleDivider.astro';
+import {
+  getPublishedPoems,
+  getPublishedVersions,
+  poemLabel,
+  slugifyContributor,
+  formatDate,
+  type Version,
+} from '../../lib/content';
+import { parentInfoOf } from '../../lib/tree';
+import { diffLines, formatDiffSummary } from '../../lib/diff';
+
+export async function getStaticPaths() {
+  const versions = await getPublishedVersions();
+  const authors = [...new Set(versions.map((version) => version.data.author))];
+  return authors.map((author) => ({
+    params: { slug: slugifyContributor(author) },
+    props: { author },
+  }));
+}
+
+interface Props {
+  author: string;
+}
+
+const { author } = Astro.props;
+const poems = await getPublishedPoems();
+const versions = await getPublishedVersions();
+const poemMap = new Map(poems.map((poem) => [poem.id, poem]));
+const versionMap = new Map(versions.map((entry) => [entry.id, entry]));
+const mine = versions.filter((version) => version.data.author === author);
+
+// Group this contributor's versions by the poem they belong to, newest
+// poem activity first.
+interface PoemGroup {
+  slug: string;
+  label: string;
+  entries: Array<{ version: Version; summary: string; parentAuthor: string }>;
+}
+
+const groupMap = new Map<string, PoemGroup>();
+for (const version of mine) {
+  const rootSlug = version.data.parentPoem.trim();
+  const poem = poemMap.get(rootSlug);
+  const parent = parentInfoOf(version, poemMap, versionMap);
+  const parentBody =
+    parent?.kind === 'poem'
+      ? poemMap.get(parent.slug)?.data.body
+      : parent
+        ? versionMap.get(parent.slug)?.data.body
+        : undefined;
+  const group = groupMap.get(rootSlug) ?? {
+    slug: rootSlug,
+    label: poem ? poemLabel(poem) : rootSlug,
+    entries: [],
+  };
+  group.entries.push({
+    version,
+    summary: parentBody
+      ? formatDiffSummary(diffLines(parentBody, version.data.body))
+      : 'no line changes',
+    parentAuthor: parent?.author ?? '',
+  });
+  groupMap.set(rootSlug, group);
+}
+for (const group of groupMap.values()) {
+  group.entries.sort((a, b) => b.version.data.date.valueOf() - a.version.data.date.valueOf());
+}
+const groups = [...groupMap.values()].sort((a, b) => {
+  const latestA = Math.max(...a.entries.map((entry) => entry.version.data.date.valueOf()));
+  const latestB = Math.max(...b.entries.map((entry) => entry.version.data.date.valueOf()));
+  return latestB - latestA;
+});
+---
+
+<BaseLayout
+  title={`${author} | Credits`}
+  description={`Poem versions by ${author} on prabinpanta.com.np.`}
+>
+  <div class="page">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumbs">
+        <li><a href="/credits">Credits</a></li>
+        <li aria-hidden="true" class="crumb-sep">/</li>
+        <li><span aria-current="page">{author}</span></li>
+      </ol>
+    </nav>
+
+    <header class="contributor-head">
+      <span class="head-avatar">
+        <ContributorAvatar seed={author} label={author} />
+      </span>
+      <div>
+        <h1>{author}</h1>
+        <p class="head-meta">
+          {mine.length} published {mine.length === 1 ? 'version' : 'versions'} across{' '}
+          {groups.length} {groups.length === 1 ? 'poem' : 'poems'}
+        </p>
+      </div>
+    </header>
+    <p class="head-note">
+      Every version below is shared under CC&nbsp;BY-SA&nbsp;4.0, credited to its
+      author and to everyone earlier in its branch.
+    </p>
+
+    {
+      groups.map((group) => (
+        <section aria-labelledby={`poem-${slugifyContributor(group.slug)}`}>
+          <ScribbleDivider />
+          <h2 id={`poem-${slugifyContributor(group.slug)}`}>
+            <a href={`/poems/${group.slug}/`}>{group.label}</a>
+          </h2>
+          <ul class="version-list">
+            {group.entries.map((entry) => (
+              <li class="version-row">
+                <span class="version-main">
+                  <a class="version-link" href={`/versions/${entry.version.id}/`}>
+                    Version of {formatDate(entry.version.data.date)}
+                  </a>
+                  {entry.version.data.sample ? <span class="sample-badge">Sample</span> : null}
+                </span>
+                <span class="version-meta mono">
+                  {entry.summary}
+                  {entry.parentAuthor ? <span>from {entry.parentAuthor}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0 0 2rem;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .breadcrumbs a,
+    .breadcrumbs span[aria-current] {
+      display: block;
+      padding: 0.55rem 0;
+    }
+
+    .contributor-head {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+
+    .head-avatar {
+      flex: none;
+      width: 5.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      overflow-wrap: break-word;
+    }
+
+    .head-meta {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+    }
+
+    .head-note {
+      margin: 1.4rem 0 2.5rem;
+      max-width: 42rem;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    section {
+      margin-bottom: 2.5rem;
+      min-width: 0;
+    }
+
+    section h2 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      overflow-wrap: break-word;
+    }
+
+    section h2 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    section h2 a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    .version-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-width: 46rem;
+    }
+
+    .version-row {
+      display: grid;
+      gap: 0.2rem;
+      padding: 1rem 0.5rem;
+      border-radius: 8px;
+      min-width: 0;
+      transition: background-color 160ms ease;
+    }
+
+    .version-row:hover {
+      background: var(--surface);
+    }
+
+    .version-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem 0.7rem;
+      min-width: 0;
+    }
+
+    .version-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.3rem 0;
+      font-weight: 600;
+      font-size: 1.08rem;
+    }
+
+    .sample-badge {
+      padding: 0.05rem 0.45rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .version-meta {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .version-meta span {
+      margin-left: 0.7rem;
+    }
+
+    @media (min-width: 48rem) {
+      .page {
+        padding-inline: 2rem;
+      }
+    }
+  </style>
+</BaseLayout>

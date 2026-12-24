@@ -1,0 +1,98 @@
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+// One poem per YAML file, edited through Pages CMS (.pages.yml).
+// `body` is a literal text block: line breaks, blank lines and leading
+// spaces are preserved exactly and rendered with white-space: pre-wrap.
+// `title` is optional : untitled poems show their date instead.
+const poems = defineCollection({
+  loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/poems' }),
+  schema: z.object({
+    title: z.string().optional(),
+    body: z.string(),
+    date: z.coerce.date(),
+    draft: z.boolean().default(false),
+    // Optional picture made for this poem, credited where it appears.
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
+    imageWidth: z.number().optional(),
+    imageHeight: z.number().optional(),
+    artTitle: z.string().optional(),
+    artCreator: z.string().optional(),
+    artLicence: z.string().optional(),
+  }),
+});
+
+// Reader versions ("forks") of poems, approved by Prabin through Pages
+// CMS. A version names its parent poem by slug, and optionally a parent
+// version slug when it was forked from another version. Originals are
+// never modified by versions.
+const versions = defineCollection({
+  loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/versions' }),
+  schema: z.object({
+    title: z.string().optional(),
+    body: z.string(),
+    author: z.string(),
+    date: z.coerce.date(),
+    draft: z.boolean().default(false),
+    parentPoem: z.string(),
+    parentVersion: z.string().optional(),
+    // Contact details from the fork form. Stored for the owner's review
+    // in the draft file only; never rendered on the site.
+    contactEmail: z.string().optional(),
+    website: z.string().optional(),
+    sample: z.boolean().default(false),
+  }),
+});
+
+// One project per YAML file, edited through Pages CMS.
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/projects' }),
+  schema: z.object({
+    name: z.string(),
+    description: z.string(),
+    contribution: z.string().optional(),
+    technologies: z.array(z.string()).default([]),
+    status: z.string().optional(),
+    year: z.number().optional(),
+    repository: z.string().optional(),
+    demo: z.string().optional(),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+    // Optional picture/doodle made for this project, credited in place.
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
+    imageWidth: z.number().optional(),
+    imageHeight: z.number().optional(),
+    artTitle: z.string().optional(),
+    artCreator: z.string().optional(),
+    artLicence: z.string().optional(),
+  }),
+});
+
+// Work history for the About page. File names are prefixed (01-, 02-…)
+// so entries sort in the order they should be read.
+// Work and education facts only : never private details (see AGENTS.md).
+const experience = defineCollection({
+  loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/experience' }),
+  schema: z.object({
+    role: z.string(),
+    organization: z.string(),
+    period: z.string().optional(),
+    description: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+const education = defineCollection({
+  loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/education' }),
+  schema: z.object({
+    qualification: z.string(),
+    institution: z.string(),
+    period: z.string().optional(),
+    description: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { poems, versions, projects, experience, education };

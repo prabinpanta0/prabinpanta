@@ -1,0 +1,308 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Scribble from '../../components/Scribble.astro';
+import ScribbleDivider from '../../components/ScribbleDivider.astro';
+import LicenceNote from '../../components/LicenceNote.astro';
+import VersionTree from '../../components/VersionTree.astro';
+import GitFork from '@lucide/astro/icons/git-fork';
+import ForkEditor from '../../components/ForkEditor.svelte';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import {
+  POEM_AUTHOR,
+  getPublishedPoems,
+  getPublishedVersions,
+  poemLabel,
+  poemFirstLine,
+  formatDate,
+  type Poem,
+} from '../../lib/content';
+import { countDescendants, displayTreeOf, poemKey } from '../../lib/tree';
+import site from '../../data/site.json';
+
+export async function getStaticPaths() {
+  const poems = await getPublishedPoems();
+  return poems.map((poem, index) => ({
+    params: { slug: poem.id },
+    props: {
+      poem,
+      newer: poems[index - 1] ?? null,
+      older: poems[index + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  poem: Poem;
+  newer: Poem | null;
+  older: Poem | null;
+}
+
+const { poem, newer, older } = Astro.props;
+const allPoems = await getPublishedPoems();
+const versions = await getPublishedVersions();
+const treeNodes = displayTreeOf(poemKey(poem.id), allPoems, versions);
+const versionCount = countDescendants(poemKey(poem.id), versions);
+
+const title = poem.data.title?.trim();
+const isoDate = poem.data.date.toISOString().slice(0, 10);
+const pageTitle = title
+  ? `${title} : Prabin Panta`
+  : `Poem from ${formatDate(poem.data.date)} : Prabin Panta`;
+const description = poemFirstLine(poem.data.body);
+---
+
+<BaseLayout title={pageTitle} description={description}>
+  <ReadingProgress />
+  <article class="poem-article">
+    <div class="poem-head-row">
+      <p class="poem-date mono">
+        <time datetime={isoDate}>{formatDate(poem.data.date)}</time>
+      </p>
+      <span class="head-scribble">
+        <Scribble seed={poem.id} branches={versionCount} />
+      </span>
+    </div>
+
+    {title ? <h1>{title}</h1> : <h1 class="visually-hidden">Poem from {formatDate(poem.data.date)}</h1>}
+
+    {
+      poem.data.image ? (
+        <figure class="poem-art">
+          <img
+            src={poem.data.image}
+            alt={poem.data.imageAlt ?? poem.data.artTitle ?? 'Picture for this poem'}
+            width={poem.data.imageWidth ?? 1200}
+            height={poem.data.imageHeight ?? 800}
+            loading="lazy"
+          />
+          <figcaption>
+            <span>
+              {poem.data.artTitle?.trim() || 'Artwork for this poem'}
+              {poem.data.artCreator?.trim() ? ` by ${poem.data.artCreator.trim()}` : ''}
+            </span>
+            {poem.data.artLicence?.trim() ? (
+              <span>
+                Licence:{' '}
+                {poem.data.artLicence.includes('BY-SA') ? (
+                  <LicenceNote id="poem-art-licence" />
+                ) : (
+                  poem.data.artLicence
+                )}
+              </span>
+            ) : null}
+            <a href="/credits#artwork">Artwork credits</a>
+          </figcaption>
+        </figure>
+      ) : null
+    }
+
+    <!-- The poem is read here and edited here: ForkEditor renders the
+         body exactly as stored, then swaps it for an editable copy in
+         place when the reader chooses "Make it yours". -->
+    <ForkEditor
+      parentLabel={poemLabel(poem)}
+      parentAuthor={POEM_AUTHOR}
+      parentPoemSlug={poem.id}
+      parentBody={poem.data.body}
+      recipientEmail={site.email}
+      client:load
+    />
+
+    <ScribbleDivider />
+
+    <p class="poem-licence">This poem is licensed under <LicenceNote id="poem-licence" />. Hover or focus the licence to see what it allows.</p>
+
+    <section class="tree-section" aria-labelledby="versions-title">
+      <h2 id="versions-title" class="tree-title">
+        <span class="tree-title-icon" aria-hidden="true"><GitFork size={20} /></span> Versions of this poem
+      </h2>
+      {
+        treeNodes.length > 0 ? (
+          <VersionTree nodes={treeNodes} />
+        ) : (
+          <p class="empty-with-scribble">
+            <span class="inline-scribble">
+              <Scribble seed={poem.id} branches={0} />
+            </span>
+            No versions yet. This poem is a single line : be the first to fork it below.
+          </p>
+        )
+      }
+    </section>
+
+    <nav class="poem-nav" aria-label="More poems">
+      {
+        older ? (
+          <a class="poem-nav-link" href={`/poems/${older.id}/`}>
+            <span class="poem-nav-label">Older poem</span>
+            <span class="poem-nav-title">{poemLabel(older)}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      <a class="poem-nav-link poem-nav-archive" href="/poems">All poems</a>
+      {
+        newer ? (
+          <a class="poem-nav-link poem-nav-next" href={`/poems/${newer.id}/`}>
+            <span class="poem-nav-label">Newer poem</span>
+            <span class="poem-nav-title">{poemLabel(newer)}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </article>
+
+  <style>
+    .poem-article {
+      max-width: 43rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    .poem-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .poem-date {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .head-scribble {
+      flex: none;
+      width: 4rem;
+    }
+
+    h1 {
+      margin: 0 0 2rem;
+      font-size: clamp(1.9rem, 6vw, 2.7rem);
+    }
+
+    .poem-art {
+      margin: 0 auto 2.75rem;
+      max-width: 34rem;
+    }
+
+    .poem-art img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    .poem-art figcaption {
+      display: grid;
+      gap: 0.25rem;
+      margin-top: 0.8rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .poem-art figcaption a {
+      justify-self: start;
+      padding: 0.3rem 0;
+    }
+
+    .poem-licence {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .tree-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tree-title-icon {
+      display: inline-flex;
+      color: var(--words);
+    }
+
+    .tree-section {
+      margin-top: 2.25rem
+    }
+
+    .tree-section h2 {
+      margin: 0 0 1.25rem;
+      font-size: 1.5rem;
+    }
+
+    .empty-with-scribble {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .inline-scribble {
+      flex: none;
+      width: 3.5rem;
+    }
+
+    .poem-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      margin-top: 2.25rem
+    }
+
+    .poem-nav-link {
+      display: block;
+      min-height: 2.75rem;
+      padding: 0.4rem 0;
+      font-weight: 500;
+      min-width: 0;
+      text-decoration: none;
+    }
+
+    .poem-nav-link:hover .poem-nav-title {
+      text-decoration-thickness: 2px;
+    }
+
+    .poem-nav-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 400;
+    }
+
+    .poem-nav-title {
+      display: block;
+      margin-top: 0.15rem;
+      overflow-wrap: break-word;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
+    }
+
+    .poem-nav-next {
+      text-align: right;
+    }
+
+    .poem-nav-archive {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
+    }
+
+    @media (min-width: 48rem) {
+      .poem-article {
+        padding: 2.75rem 2rem 4rem;
+      }
+    }
+  </style>
+</BaseLayout>

@@ -1,0 +1,271 @@
+# Pages CMS configuration — see README.md ("Make it yours" and
+# "Approve a reader version").
+# Poem/version bodies use plain text fields on purpose: rich-text editors
+# can silently change line breaks and spacing, and poem text must stay exact.
+media:
+  input: public/media
+  output: /media
+content:
+  - name: poems
+    label: Poems
+    type: collection
+    path: src/content/poems
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: false
+      - name: image
+        label: Picture for this poem (optional)
+        type: image
+        required: false
+      - name: imageAlt
+        label: Picture description (alt text)
+        type: string
+        required: false
+      - name: artTitle
+        label: Artwork title (optional)
+        type: string
+        required: false
+      - name: artCreator
+        label: Artwork creator (optional)
+        type: string
+        required: false
+      - name: artLicence
+        label: Artwork licence (optional, e.g. CC BY-SA 4.0)
+        type: string
+        required: false
+      - name: body
+        label: Body
+        type: text
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: draft
+        label: Draft (hide from site)
+        type: boolean
+        default: false
+  - name: versions
+    label: Poem versions
+    type: collection
+    path: src/content/versions
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: false
+      - name: body
+        label: Body
+        type: text
+        required: true
+      - name: author
+        label: Author name
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: parentPoem
+        label: "Parent poem slug (file name without .yml)"
+        type: string
+        required: true
+      - name: parentVersion
+        label: "Parent version slug — leave empty unless forked from a version"
+        type: string
+        required: false
+      - name: sample
+        label: Sample version (testing only)
+        type: boolean
+        default: false
+      - name: draft
+        label: Draft (hide from site)
+        type: boolean
+        default: false
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+        required: true
+      - name: contribution
+        label: Your contribution
+        type: text
+        required: false
+      - name: technologies
+        label: Technologies
+        type: string
+        list: true
+        required: false
+      - name: status
+        label: Status
+        type: string
+        required: false
+      - name: year
+        label: Year
+        type: number
+        required: false
+      - name: repository
+        label: Repository URL
+        type: string
+        required: false
+      - name: demo
+        label: Live demo URL
+        type: string
+        required: false
+      - name: image
+        label: Picture for this project (optional)
+        type: image
+        required: false
+      - name: imageAlt
+        label: Picture description (alt text)
+        type: string
+        required: false
+      - name: artTitle
+        label: Artwork title (optional)
+        type: string
+        required: false
+      - name: artCreator
+        label: Artwork creator (optional)
+        type: string
+        required: false
+      - name: artLicence
+        label: Artwork licence (optional, e.g. CC BY-SA 4.0)
+        type: string
+        required: false
+      - name: featured
+        label: Featured first on Work page
+        type: boolean
+        default: false
+      - name: draft
+        label: Draft (hide from site)
+        type: boolean
+        default: false
+  - name: experience
+    label: Experience
+    type: collection
+    path: src/content/experience
+    fields:
+      - name: role
+        label: Role
+        type: string
+        required: true
+      - name: organization
+        label: Organization
+        type: string
+        required: true
+      - name: period
+        label: Period (e.g. Feb 2026 – Aug 2026)
+        type: string
+        required: false
+      - name: description
+        label: Description
+        type: text
+        required: false
+      - name: draft
+        label: Draft (hide from site)
+        type: boolean
+        default: false
+  - name: education
+    label: Education
+    type: collection
+    path: src/content/education
+    fields:
+      - name: qualification
+        label: Qualification
+        type: string
+        required: true
+      - name: institution
+        label: Institution
+        type: string
+        required: false
+      - name: period
+        label: Period (e.g. Jan 2023 – Sep 2025)
+        type: string
+        required: false
+      - name: description
+        label: Description
+        type: text
+        required: false
+      - name: draft
+        label: Draft (hide from site)
+        type: boolean
+        default: false
+  - name: site
+    label: Site settings
+    type: file
+    path: src/data/site.json
+    fields:
+      - name: siteName
+        label: Site name
+        type: string
+        required: true
+      - name: bioIntro
+        label: Short introduction
+        type: text
+        required: true
+      - name: bio
+        label: Biography
+        type: text
+        required: false
+      - name: patreonUrl
+        label: Patreon URL
+        type: string
+        required: false
+      - name: email
+        label: Email shown on site
+        type: string
+        required: false
+      - name: githubUrl
+        label: GitHub profile URL
+        type: string
+        required: false
+      - name: githubOrgUrl
+        label: GitHub org URL
+        type: string
+        required: false
+      - name: repoUrl
+        label: This site's GitHub repository URL
+        type: string
+        required: false
+      - name: instagramHandles
+        label: Instagram handles
+        type: string
+        list: true
+        required: false
+      - name: facebookHandles
+        label: Facebook handles
+        type: string
+        list: true
+        required: false
+      - name: threadsHandles
+        label: Threads handles
+        type: string
+        list: true
+        required: false
+      - name: languages
+        label: Languages
+        type: string
+        list: true
+        required: false
+      - name: artistName
+        label: Artist collaborator name
+        type: string
+        required: false
+      - name: artistNote
+        label: Artist card text
+        type: text
+        required: false

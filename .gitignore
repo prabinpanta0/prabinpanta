@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Local test artifacts
+.playwright-mcp/
+stage*-*.png
+
+# Private — never commit or publish the CV (see AGENTS.md Privacy).
+Prabin_Panta_Resume.pdf
+*.resume.pdf

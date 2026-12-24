@@ -1,0 +1,12 @@
+name: Aeth (Polymorphic Shell)
+description: Experimental Linux shell combining traditional Unix command execution with structured data processing and transformation pipelines. Explores polymorphic command composition and alternative approaches to shell interaction.
+contribution: Designed and developed the shell and its pipeline approach.
+technologies:
+  - Haskell
+  - Unix
+  - Shell Scripting
+status: Experimental
+year: 2026
+repository: https://github.com/Nefas-Dei/Aeth
+featured: true
+draft: false

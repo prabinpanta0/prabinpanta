@@ -1,0 +1,28 @@
+---
+import VersionTreeNode from './VersionTreeNode.astro';
+import type { DisplayNode } from '../lib/tree';
+
+interface Props {
+  nodes: DisplayNode[];
+}
+
+const { nodes } = Astro.props;
+---
+
+{
+  nodes.length > 0 ? (
+    <ul class="tree-root">
+      {nodes.map((node) => (
+        <VersionTreeNode node={node} depth={0} />
+      ))}
+    </ul>
+  ) : null
+}
+
+<style>
+  .tree-root {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
