@@ -11,14 +11,22 @@ export type Creator = CollectionEntry<'creators'>;
 
 export const POEM_AUTHOR = 'Prabin Panta';
 
+// Sort key for a poem's position in newest-first lists. An explicit
+// date wins. Undated poems (date is optional) fall back to the
+// creation date Pages CMS encodes at the start of the file name, so
+// recently added poems still surface first. Remaining ties break by
+// slug in reverse alphabetical order.
+function poemDateValue(poem: Poem): number {
+  if (poem.data.date) return poem.data.date.valueOf();
+  const match = poem.id.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? Date.parse(match[1]) : -Infinity;
+}
+
 // Published poems, newest first. Drafts never reach the site.
 export async function getPublishedPoems(): Promise<Poem[]> {
   const poems = await getCollection('poems', ({ data }) => !data.draft);
-  // Newest first; undated poems (date is optional) list after dated ones.
   return poems.sort(
-    (a, b) =>
-      (b.data.date?.valueOf() ?? -Infinity) - (a.data.date?.valueOf() ?? -Infinity) ||
-      a.id.localeCompare(b.id),
+    (a, b) => poemDateValue(b) - poemDateValue(a) || b.id.localeCompare(a.id),
   );
 }
 

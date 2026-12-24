@@ -34,8 +34,9 @@ In Pages CMS, go to **Poems** and choose **New**:
   on purpose, so line breaks, blank lines, and spacing stay as they are.
 - **Date**: optional, and the box starts empty. Leave it empty when
   you do not know the date: the site then shows no date anywhere.
-  Dated poems list newest first, undated poems after them. File names
-  are generated for you; you never need to think about them.
+  Lists sort by poem date when set, otherwise by the date the poem
+  was added here. File names are generated for you; you never need
+  to think about them.
 - **Draft**: on hides the poem. Off publishes it.
 
 Save. Pages CMS commits to GitHub, Cloudflare rebuilds, and the poem

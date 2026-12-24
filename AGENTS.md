@@ -111,7 +111,10 @@ requirements record. Follow it before making design or code choices.
   fields now default to empty (`default: ""`) and the filename field
   was removed from create forms (auto templates only), verified via
   Pages CMS MCP by creating and deleting an untitled, undated test
-  poem that stored no date or title.
+  poem that stored no date or title. Newest-first poem ordering uses
+  the explicit date when present, otherwise the CMS creation date in
+  the file name, with reverse slug as tie-break (undated additions
+  still surface as newest on the homepage).
 - Social/SEO (2026 research): one 1200×630 preview image derived from
   the owner's hero crop on the site dark background, served as
   `og:image` and `twitter:image` (`summary_large_image`) on every page;
