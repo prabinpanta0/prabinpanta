@@ -6,9 +6,20 @@
   "email": "receive@head.prabinpanta.com.np",
   "githubUrl": "https://github.com/prabinpanta0",
   "githubOrgUrl": "https://github.com/Nefas-Dei",
-  "repoUrl": "",
-  "instagramHandles": ["prabinpanta0", "nefas_dei"],
-  "facebookHandles": ["prabinpanta0", "nefas_dei"],
-  "threadsHandles": ["nefas_dei"],
-  "languages": ["Nepali", "English"]
+  "repoUrl": "https://github.com/prabinpanta0/prabinpanta",
+  "instagramHandles": [
+    "prabinpanta0",
+    "nefas_dei"
+  ],
+  "facebookHandles": [
+    "prabinpanta0",
+    "nefas_dei"
+  ],
+  "threadsHandles": [
+    "nefas_dei"
+  ],
+  "languages": [
+    "Nepali",
+    "English"
+  ]
 }
