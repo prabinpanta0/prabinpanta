@@ -115,7 +115,10 @@ requirements record. Follow it before making design or code choices.
 - The Pages project is now Git-connected (source:
   `prabinpanta0/prabinpanta`, production branch `main`, build command
   `npm run build`, output `dist`), so pushes and Pages CMS commits
-  auto-deploy. Manual Wrangler deploys are only a fallback.
+  auto-deploy. Manual Wrangler deploys are only a fallback. Note: on
+  2026-12-24, Git-triggered deployments queued without starting and
+  needed an API retry to build; if pushes stop deploying, retry the
+  queued deployment or reconnect the Git source in the dashboard.
 
 ## Skills to use
 
