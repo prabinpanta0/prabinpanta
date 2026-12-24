@@ -82,6 +82,17 @@ requirements record. Follow it before making design or code choices.
   index with edit/file links, submission queue, and backup), and the
   studio layout was reorganised into spaced dashboard, index, backup,
   and protection sections. Awaiting judgement.
+- Pages CMS MCP added to the global OpenCode config (remote,
+  `oauth: false`, `protocol: "legacy"`, bearer token header; a
+  duplicate local entry created by `opencode mcp add` was removed).
+  The repo is connected in Pages CMS (id verified via MCP search).
+  Root cause of CMS entries being invisible: collections defaulted
+  to Markdown. Fixed in `.pages.yml` with `format: yaml` and `.yml`
+  filename templates on every collection, plus contact fields on
+  versions and `settings.content.merge: true`; verified via MCP
+  `model_read`/`entries_list` that poems and projects now parse.
+  Custom domain `prabinpanta.com.np` is attached to the Pages project
+  (status active) with an apex CNAME to `prabinpanta.pages.dev`.
 - Stage 7 refinements: spacing tightened on all pages, homepage About
   no longer repeats the hero intro or duplicates the footer Credits
   link, `/studio` index collapsed into Needs attention (drafts) plus
