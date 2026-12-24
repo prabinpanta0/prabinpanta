@@ -28,6 +28,7 @@ const versions = await getCollection('versions');
 const projects = await getCollection('projects');
 const experience = await getCollection('experience');
 const education = await getCollection('education');
+const creators = await getCollection('creators');
 const repoMatch = site.repoUrl?.match(/github\.com\/([^/\s]+)\/([^/\s]+)/);
 const repoSlug = repoMatch ? `${repoMatch[1]}/${repoMatch[2]}` : '';
 const countDrafts = <T extends { data: { draft?: boolean } }>(entries: T[]) =>
@@ -77,10 +78,17 @@ const contentRows: ContentRow[] = [
     viewHref: entry.data.draft ? null : '/about',
     filePath: `src/content/education/${entry.id}.yml`,
   })),
+  ...creators.map((entry) => ({
+    kind: 'Creator',
+    label: entry.data.name,
+    status: entry.data.draft ? 'Draft' : 'Published',
+    viewHref: entry.data.draft ? null : '/credits',
+    filePath: `src/content/creators/${entry.id}.yml`,
+  })),
 ];
 
 const drafts = contentRows.filter((row) => row.status === 'Draft');
-const kindGroups = ['Poem', 'Version', 'Project', 'Experience', 'Education'].map((kind) => {
+const kindGroups = ['Poem', 'Version', 'Project', 'Experience', 'Education', 'Creator'].map((kind) => {
   const rows = contentRows.filter((row) => row.kind === kind);
   const plural =
     kind === 'Experience'
@@ -97,7 +105,7 @@ const kindGroups = ['Poem', 'Version', 'Project', 'Experience', 'Education'].map
   };
 });
 
-const backupData = { poems, versions, projects, experience, education };
+const backupData = { poems, versions, projects, experience, education, creators };
 ---
 
 <BaseLayout

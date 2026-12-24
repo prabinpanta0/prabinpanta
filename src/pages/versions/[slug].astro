@@ -55,7 +55,7 @@ const childCount = countDescendants(versionKey(version.id), versions);
 const heading = version.data.title?.trim() || `Version by ${version.data.author}`;
 const pageTitle = `${versionLabel(version)} | version by ${version.data.author}`;
 const description = versionLabel(version);
-const isoDate = version.data.date.toISOString().slice(0, 10);
+const isoDate = version.data.date?.toISOString().slice(0, 10);
 ---
 
 <BaseLayout title={pageTitle} description={description}>
@@ -97,7 +97,7 @@ const isoDate = version.data.date.toISOString().slice(0, 10);
 
     <div class="version-head-row">
       <p class="version-date mono">
-        <time datetime={isoDate}>{formatDate(version.data.date)}</time>
+        {version.data.date ? <time datetime={isoDate}>{formatDate(version.data.date)}</time> : null}
         {
           version.data.sample ? (
             <span class="sample-badge">Sample version</span>

@@ -10,7 +10,7 @@ const poems = defineCollection({
   schema: z.object({
     title: z.string().optional(),
     body: z.string(),
-    date: z.coerce.date(),
+    date: z.coerce.date().optional(),
     draft: z.boolean().default(false),
     // Optional picture made for this poem, credited where it appears.
     image: z.string().optional(),
@@ -33,7 +33,7 @@ const versions = defineCollection({
     title: z.string().optional(),
     body: z.string(),
     author: z.string(),
-    date: z.coerce.date(),
+    date: z.coerce.date().optional(),
     draft: z.boolean().default(false),
     parentPoem: z.string(),
     parentVersion: z.string().optional(),
@@ -95,4 +95,16 @@ const education = defineCollection({
   }),
 });
 
-export const collections = { poems, versions, projects, experience, education };
+// People credited at the top of the Credits page (artists and other
+// collaborators). No entries means no cards are shown for them.
+const creators = defineCollection({
+  loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/creators' }),
+  schema: z.object({
+    name: z.string(),
+    role: z.string().optional(),
+    note: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { poems, versions, projects, experience, education, creators };

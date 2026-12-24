@@ -44,10 +44,12 @@ const treeNodes = displayTreeOf(poemKey(poem.id), allPoems, versions);
 const versionCount = countDescendants(poemKey(poem.id), versions);
 
 const title = poem.data.title?.trim();
-const isoDate = poem.data.date.toISOString().slice(0, 10);
+const isoDate = poem.data.date?.toISOString().slice(0, 10);
 const pageTitle = title
-  ? `${title} : Prabin Panta`
-  : `Poem from ${formatDate(poem.data.date)} : Prabin Panta`;
+  ? `${title} | Prabin Panta`
+  : poem.data.date
+    ? `Poem from ${formatDate(poem.data.date)} | Prabin Panta`
+    : `${poemLabel(poem).slice(0, 60)} | Prabin Panta`;
 const description = poemFirstLine(poem.data.body);
 ---
 
@@ -55,15 +57,19 @@ const description = poemFirstLine(poem.data.body);
   <ReadingProgress />
   <article class="poem-article">
     <div class="poem-head-row">
-      <p class="poem-date mono">
-        <time datetime={isoDate}>{formatDate(poem.data.date)}</time>
-      </p>
+      {
+        poem.data.date ? (
+          <p class="poem-date mono">
+            <time datetime={isoDate}>{formatDate(poem.data.date)}</time>
+          </p>
+        ) : null
+      }
       <span class="head-scribble">
         <Scribble seed={poem.id} branches={versionCount} />
       </span>
     </div>
 
-    {title ? <h1>{title}</h1> : <h1 class="visually-hidden">Poem from {formatDate(poem.data.date)}</h1>}
+    {title ? <h1>{title}</h1> : <h1 class="visually-hidden">{poem.data.date ? `Poem from ${formatDate(poem.data.date)}` : poemLabel(poem)}</h1>}
 
     {
       poem.data.image ? (

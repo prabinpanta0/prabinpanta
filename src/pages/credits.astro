@@ -5,6 +5,7 @@ import Scribble from '../components/Scribble.astro';
 import ScribbleDivider from '../components/ScribbleDivider.astro';
 import LicenceNote from '../components/LicenceNote.astro';
 import {
+  getPublishedCreators,
   getPublishedPoems,
   getPublishedProjects,
   getPublishedVersions,
@@ -14,6 +15,7 @@ import {
 } from '../lib/content';
 import site from '../data/site.json';
 
+const creators = await getPublishedCreators();
 const poems = await getPublishedPoems();
 const projects = await getPublishedProjects();
 const versions = await getPublishedVersions();
@@ -38,7 +40,9 @@ for (const version of versions) {
 const contributors = [...contributorMap.values()]
   .map((contributor) => ({
     ...contributor,
-    latest: contributor.versions.reduce((a, b) => (a.data.date > b.data.date ? a : b)),
+    latest: contributor.versions.reduce((a, b) =>
+      (a.data.date?.valueOf() ?? -Infinity) > (b.data.date?.valueOf() ?? -Infinity) ? a : b,
+    ),
     poemLabels: [
       ...new Set(
         contributor.versions.map((version) => {
@@ -91,10 +95,6 @@ const artEntries: ArtEntry[] = [
     })),
 ];
 
-const artistName = site.artistName?.trim() || 'Artist collaborator';
-const artistNote =
-  site.artistNote?.trim() ||
-  'Drawings commissioned for poems will appear here with the artist\u2019s name and the licence for each piece.';
 ---
 
 <BaseLayout
@@ -118,19 +118,23 @@ const artistNote =
           <p>Words, code, and this site.</p>
         </div>
       </article>
-      <article class="creator-card">
-        <span class="creator-avatar">
-          <ContributorAvatar
-            seed={artistName}
-            label={artistName}
-            initials={site.artistName?.trim() ? undefined : '?'}
-          />
-        </span>
-        <div class="creator-text">
-          <h2>{artistName}</h2>
-          <p>{artistNote}</p>
-        </div>
-      </article>
+      {
+        creators.map((creator) => (
+          <article class="creator-card">
+            <span class="creator-avatar">
+              <ContributorAvatar seed={creator.data.name} label={creator.data.name} />
+            </span>
+            <div class="creator-text">
+              <h2>{creator.data.name}</h2>
+              <p>
+                {creator.data.note?.trim() ||
+                  creator.data.role?.trim() ||
+                  'Artwork collaborator on this site.'}
+              </p>
+            </div>
+          </article>
+        ))
+      }
     </div>
 
     <ScribbleDivider />

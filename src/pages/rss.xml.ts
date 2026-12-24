@@ -10,7 +10,7 @@ export async function GET(context: { site?: URL }) {
     items: poems.map((poem) => ({
       title: poemLabel(poem),
       description: poemFirstLine(poem.data.body),
-      pubDate: poem.data.date,
+      ...(poem.data.date ? { pubDate: poem.data.date } : {}),
       link: `/poems/${poem.id}/`,
     })),
     customData: '<language>en</language>',

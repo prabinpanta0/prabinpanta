@@ -67,11 +67,18 @@ for (const version of mine) {
   groupMap.set(rootSlug, group);
 }
 for (const group of groupMap.values()) {
-  group.entries.sort((a, b) => b.version.data.date.valueOf() - a.version.data.date.valueOf());
+  group.entries.sort(
+    (a, b) =>
+      (b.version.data.date?.valueOf() ?? -Infinity) - (a.version.data.date?.valueOf() ?? -Infinity),
+  );
 }
 const groups = [...groupMap.values()].sort((a, b) => {
-  const latestA = Math.max(...a.entries.map((entry) => entry.version.data.date.valueOf()));
-  const latestB = Math.max(...b.entries.map((entry) => entry.version.data.date.valueOf()));
+  const latestA = Math.max(
+    ...a.entries.map((entry) => entry.version.data.date?.valueOf() ?? -Infinity),
+  );
+  const latestB = Math.max(
+    ...b.entries.map((entry) => entry.version.data.date?.valueOf() ?? -Infinity),
+  );
   return latestB - latestA;
 });
 ---
@@ -118,7 +125,9 @@ const groups = [...groupMap.values()].sort((a, b) => {
               <li class="version-row">
                 <span class="version-main">
                   <a class="version-link" href={`/versions/${entry.version.id}/`}>
-                    Version of {formatDate(entry.version.data.date)}
+                    {entry.version.data.date
+                      ? `Version of ${formatDate(entry.version.data.date)}`
+                      : 'Undated version'}
                   </a>
                   {entry.version.data.sample ? <span class="sample-badge">Sample</span> : null}
                 </span>

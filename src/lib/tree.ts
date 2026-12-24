@@ -40,7 +40,9 @@ function childrenMap(versions: Version[]): Map<NodeKey, Version[]> {
   }
   for (const siblings of map.values()) {
     siblings.sort(
-      (a, b) => a.data.date.valueOf() - b.data.date.valueOf() || a.id.localeCompare(b.id),
+      (a, b) =>
+        (a.data.date?.valueOf() ?? Infinity) - (b.data.date?.valueOf() ?? Infinity) ||
+        a.id.localeCompare(b.id),
     );
   }
   return map;

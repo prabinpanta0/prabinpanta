@@ -47,9 +47,9 @@ content:
         type: text
         required: true
       - name: date
-        label: Date
+        label: Date (optional)
         type: date
-        required: true
+        required: false
         options:
           format: yyyy-MM-dd
       - name: draft
@@ -78,9 +78,9 @@ content:
         type: string
         required: true
       - name: date
-        label: Date
+        label: Date (optional)
         type: date
-        required: true
+        required: false
         options:
           format: yyyy-MM-dd
       - name: parentPoem
@@ -235,6 +235,31 @@ content:
         label: Draft (hide from site)
         type: boolean
         default: false
+  - name: creators
+    label: Creators and artists
+    type: collection
+    path: src/content/creators
+    format: yaml
+    filename:
+      template: "{primary}.yml"
+      field: create
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: role
+        label: Role (e.g. Artist)
+        type: string
+        required: false
+      - name: note
+        label: Short note shown on the card
+        type: text
+        required: false
+      - name: draft
+        label: Draft (hide from site)
+        type: boolean
+        default: false
   - name: site
     label: Site settings
     type: file
@@ -292,11 +317,4 @@ content:
         type: string
         list: true
         required: false
-      - name: artistName
-        label: Artist collaborator name
-        type: string
-        required: false
-      - name: artistNote
-        label: Artist card text
-        type: text
-        required: false
+

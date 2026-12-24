@@ -32,7 +32,8 @@ In Pages CMS, go to **Poems** and choose **New**:
   their date. No fake title is invented.
 - **Body**: paste the poem exactly as written. This is a plain text box
   on purpose, so line breaks, blank lines, and spacing stay as they are.
-- **Date**: the date to show and sort by.
+- **Date**: optional. Leave empty to show no date anywhere. Dated
+  poems list newest first, undated poems after them.
 - **Draft**: on hides the poem. Off publishes it.
 
 Save. Pages CMS commits to GitHub, Cloudflare rebuilds, and the poem
@@ -104,9 +105,10 @@ Artwork lives on the thing it belongs to: each poem and project form has
 picture, alt text, artwork title, creator, and licence fields. Pictures
 upload to `public/media`. They show on the poem or project page with
 credit, and the Credits page gathers them with their creators and
-licences. Your name and the artist's sit at the top of that page (artist
-name and card text are Site settings), and reader poem contributors are
-listed there automatically with generated avatars and their own pages.
+licences. Your card sits at the top of that page, and each artist or
+collaborator gets a card from the Creators collection, shown only once
+one exists. Reader poem contributors are listed there automatically
+with generated avatars and their own pages.
 
 Privacy rule: work and education facts only, taken from your CV. Never
 add your birth date, home address, or phone number to any file, and

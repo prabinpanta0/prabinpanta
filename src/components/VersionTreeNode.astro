@@ -21,9 +21,13 @@ const { version } = node;
       {version.data.sample ? <span class="sample-badge">Sample</span> : null}
     </span>
     <span class="tree-meta mono">
-      <time datetime={version.data.date.toISOString().slice(0, 10)}>
-        {formatDate(version.data.date)}
-      </time>
+      {
+        version.data.date ? (
+          <time datetime={version.data.date.toISOString().slice(0, 10)}>
+            {formatDate(version.data.date)}
+          </time>
+        ) : null
+      }
       <span>{node.summary}</span>
       <span>from {node.parentAuthor}</span>
     </span>

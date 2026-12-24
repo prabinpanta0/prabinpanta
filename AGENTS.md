@@ -102,6 +102,12 @@ requirements record. Follow it before making design or code choices.
   (GitHub repo, Cloudflare Pages via Git or Wrangler, the three
   secrets, domain, Pages CMS connection) were added. Owner still
   needs to create the repo and set secrets before going live.
+- Poem and version dates are optional everywhere (schema, Pages CMS,
+  sorting with undated last, RSS, and all displays). The owner deleted
+  all sample poems and versions through Pages CMS; the deployed site
+  is a direct Wrangler upload, so CMS commits alone do not redeploy
+  it. After pulling CMS deletions, redeploy with
+  `wrangler pages deploy dist` to make the live site match.
 
 ## Skills to use
 

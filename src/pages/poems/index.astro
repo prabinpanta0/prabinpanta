@@ -41,11 +41,15 @@ const branchCounts = new Map(
                     <Scribble seed={poem.id} branches={branches} />
                   </span>
                   <span class="row-main">
-                    <span class="row-date mono">
-                      <time datetime={poem.data.date.toISOString().slice(0, 10)}>
-                        {formatDate(poem.data.date)}
-                      </time>
-                    </span>
+                    {
+                      poem.data.date ? (
+                        <span class="row-date mono">
+                          <time datetime={poem.data.date.toISOString().slice(0, 10)}>
+                            {formatDate(poem.data.date)}
+                          </time>
+                        </span>
+                      ) : null
+                    }
                     <span class="row-label serif">{poemLabel(poem)}</span>
                     {poem.data.title?.trim() ? (
                       <span class="row-first-line">{poemFirstLine(poem.data.body)}</span>

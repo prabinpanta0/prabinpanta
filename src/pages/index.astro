@@ -110,11 +110,15 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
           newestPoem ? (
             <article>
               <div class="poem-meta-row">
-                <p class="meta mono">
-                  <time datetime={newestPoem.data.date.toISOString().slice(0, 10)}>
-                    {formatDate(newestPoem.data.date)}
-                  </time>
-                </p>
+                {
+                  newestPoem.data.date ? (
+                    <p class="meta mono">
+                      <time datetime={newestPoem.data.date.toISOString().slice(0, 10)}>
+                        {formatDate(newestPoem.data.date)}
+                      </time>
+                    </p>
+                  ) : null
+                }
                 <span class="meta-scribble">
                   <Scribble seed={newestPoem.id} branches={versionCount} />
                 </span>

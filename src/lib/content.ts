@@ -6,6 +6,7 @@ export type Version = CollectionEntry<'versions'>;
 export type Project = CollectionEntry<'projects'>;
 export type Experience = CollectionEntry<'experience'>;
 export type Education = CollectionEntry<'education'>;
+export type Creator = CollectionEntry<'creators'>;
 
 
 export const POEM_AUTHOR = 'Prabin Panta';
@@ -13,14 +14,21 @@ export const POEM_AUTHOR = 'Prabin Panta';
 // Published poems, newest first. Drafts never reach the site.
 export async function getPublishedPoems(): Promise<Poem[]> {
   const poems = await getCollection('poems', ({ data }) => !data.draft);
-  return poems.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  // Newest first; undated poems (date is optional) list after dated ones.
+  return poems.sort(
+    (a, b) =>
+      (b.data.date?.valueOf() ?? -Infinity) - (a.data.date?.valueOf() ?? -Infinity) ||
+      a.id.localeCompare(b.id),
+  );
 }
 
 // Published versions, oldest first (tree siblings read chronologically).
 export async function getPublishedVersions(): Promise<Version[]> {
   const versions = await getCollection('versions', ({ data }) => !data.draft);
   return versions.sort(
-    (a, b) => a.data.date.valueOf() - b.data.date.valueOf() || a.id.localeCompare(b.id),
+    (a, b) =>
+      (a.data.date?.valueOf() ?? Infinity) - (b.data.date?.valueOf() ?? Infinity) ||
+      a.id.localeCompare(b.id),
   );
 }
 
@@ -33,6 +41,12 @@ export async function getPublishedProjects(): Promise<Project[]> {
       (b.data.year ?? 0) - (a.data.year ?? 0) ||
       a.id.localeCompare(b.id),
   );
+}
+
+// Published creators in file order. Empty means no cards are shown.
+export async function getPublishedCreators(): Promise<Creator[]> {
+  const entries = await getCollection('creators', ({ data }) => !data.draft);
+  return entries.sort((a, b) => a.id.localeCompare(b.id));
 }
 
 // Experience/education in file order (01-, 02-… filename prefixes).
