@@ -5,11 +5,18 @@
 media:
   input: public/media
   output: /media
+settings:
+  content:
+    merge: true
 content:
   - name: poems
     label: Poems
     type: collection
     path: src/content/poems
+    format: yaml
+    filename:
+      template: "{fields.date}-{primary}.yml"
+      field: create
     fields:
       - name: title
         label: Title
@@ -53,6 +60,10 @@ content:
     label: Poem versions
     type: collection
     path: src/content/versions
+    format: yaml
+    filename:
+      template: "{fields.date}-{author}.yml"
+      field: create
     fields:
       - name: title
         label: Title
@@ -80,6 +91,14 @@ content:
         label: "Parent version slug — leave empty unless forked from a version"
         type: string
         required: false
+      - name: contactEmail
+        label: Contact email from the fork form (for your review only)
+        type: string
+        required: false
+      - name: website
+        label: Website or socials from the fork form (optional)
+        type: string
+        required: false
       - name: sample
         label: Sample version (testing only)
         type: boolean
@@ -92,6 +111,10 @@ content:
     label: Projects
     type: collection
     path: src/content/projects
+    format: yaml
+    filename:
+      template: "{primary}.yml"
+      field: create
     fields:
       - name: name
         label: Name
@@ -158,6 +181,10 @@ content:
     label: Experience
     type: collection
     path: src/content/experience
+    format: yaml
+    filename:
+      template: "{primary}.yml"
+      field: create
     fields:
       - name: role
         label: Role
@@ -183,6 +210,10 @@ content:
     label: Education
     type: collection
     path: src/content/education
+    format: yaml
+    filename:
+      template: "{primary}.yml"
+      field: create
     fields:
       - name: qualification
         label: Qualification
