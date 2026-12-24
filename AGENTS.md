@@ -60,7 +60,7 @@ requirements record. Follow it before making design or code choices.
   with scribbled guides, four seeded doodle styles (one unique mark per
   poem), hover/focus CC BY-SA 4.0 explainer, Lucide icons, minimal
   breadcrumb, smaller theme switch, reader edits the poem in place with
-  a pigeon send button posting drafts to the GitHub `forks` branch via
+  a pigeon send button posting drafts directly to `main` via
   a Cloudflare Pages Function (email/copy only as fallback), a hidden
   `/studio` owner page, and a Credits page for artwork licences plus
   poem contributors with generated avatars. Awaiting judgement.

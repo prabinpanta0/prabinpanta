@@ -1,16 +1,17 @@
 // Cloudflare Pages Function: POST /api/fork
 //
 // Readers submit a poem version from the "Make it yours" form on the
-// site. This endpoint commits it as a DRAFT version file on the `forks`
-// branch of this site's GitHub repository and opens (or reuses) a pull
-// request, so the owner reviews and approves it in GitHub/Pages CMS
-// before anything is published. No accounts, no database, no email.
+// site. This endpoint commits it as a DRAFT version file directly on
+// `main`. Drafts never render on the site, so the owner reviews them
+// in Pages CMS (or Studio "Needs attention") and publishes by turning
+// Draft off, or deletes the entry to reject it. No accounts, no
+// database, no email, and no branch or pull-request step (the token
+// used here has Contents access only, which cannot create refs).
 //
 // Deploy-time configuration (Cloudflare Pages → Settings → Environment
 // variables; never commit these values):
 //   GITHUB_TOKEN  Fine-grained token for this repo with
-//                 "Contents: read and write" and
-//                 "Pull requests: read and write".
+//                 "Contents: read and write".
 //   GITHUB_REPO   "owner/repo" of this site's repository.
 //
 // Without both values the endpoint answers 503 and the form falls back
@@ -79,19 +80,14 @@ async function github(token, repo, path, init = {}) {
   return res;
 }
 
-async function ensureForksBranch(token, repo) {
-  const branch = await github(token, repo, '/git/ref/heads/forks');
-  if (branch.ok) return;
-  const main = await github(token, repo, '/git/ref/heads/main');
-  if (!main.ok) throw new Error('main branch not found');
-  const mainData = await main.json();
-  const created = await github(token, repo, '/git/refs', {
-    method: 'POST',
-    body: JSON.stringify({ ref: 'refs/heads/forks', sha: mainData.object.sha }),
-  });
-  if (!created.ok && created.status !== 422) {
-    throw new Error(`could not create forks branch (${created.status})`);
+function base64Encode(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
   }
+  return btoa(binary);
 }
 
 export async function onRequestPost(context) {
@@ -104,8 +100,10 @@ export async function onRequestPost(context) {
     return json({ ok: false, error: 'invalid_json' }, 400);
   }
 
-  // Honeypot: real readers never see or fill this field.
-  if (payload.website) {
+  // Honeypot: real readers never see or fill this field. Note the
+  // payload also carries the reader's optional `website` value, which
+  // is a different field and must not be treated as the honeypot.
+  if (payload.websiteHoneypot) {
     return json({ ok: true });
   }
 
@@ -138,8 +136,6 @@ export async function onRequestPost(context) {
   }
 
   try {
-    await ensureForksBranch(token, repo);
-
     const stamp = new Date().toISOString().slice(0, 10);
     const unique = crypto.randomUUID().slice(0, 8);
     let filename = `fork-${slugify(name)}-${unique}.yml`;
@@ -147,7 +143,7 @@ export async function onRequestPost(context) {
       const existing = await github(
         token,
         repo,
-        `/contents/src/content/versions/${filename}?ref=forks`,
+        `/contents/src/content/versions/${filename}`,
       );
       if (existing.status === 404) break;
       filename = `fork-${slugify(name)}-${crypto.randomUUID().slice(0, 8)}.yml`;
@@ -166,34 +162,18 @@ export async function onRequestPost(context) {
       method: 'PUT',
       body: JSON.stringify({
         message: `Add poem fork by ${name} (draft for review)`,
-        content: btoa(unescape(encodeURIComponent(content))),
-        branch: 'forks',
+        content: base64Encode(content),
+        branch: 'main',
       }),
     });
     if (!put.ok) {
+      console.error('fork_write_failed', put.status);
       return json({ ok: false, error: 'github_write_failed', status: put.status }, 502);
     }
 
-    let prUrl = null;
-    const pr = await github(token, repo, '/pulls', {
-      method: 'POST',
-      body: JSON.stringify({
-        title: `Poem fork by ${name}`,
-        head: 'forks',
-        base: 'main',
-        body: [
-          `A reader forked “${parentLabel || parentPoemSlug}” from the site.`,
-          `Submitted by ${name} under CC BY-SA 4.0.`,
-          'It is saved as a draft. Merge, then turn Draft off in Pages CMS to publish.',
-        ].join('\n'),
-      }),
-    });
-    if (pr.ok) {
-      prUrl = (await pr.json()).html_url ?? null;
-    }
-
-    return json({ ok: true, filename, prUrl });
+    return json({ ok: true, filename });
   } catch (error) {
+    console.error('fork_server_error', error?.name, error?.message);
     return json({ ok: false, error: 'server_error' }, 502);
   }
 }

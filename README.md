@@ -57,16 +57,16 @@ the copy. There are no accounts, and the original poem never changes.
 
 ## Approve a reader version
 
-Submissions arrive on the GitHub `forks` branch as draft files, with a
-pull request to review. Your `/studio` page lists them.
+Submissions arrive directly in this repository as draft version files
+on `main`. They never render on the site while draft. Your `/studio`
+page lists them under Needs attention.
 
-1. On GitHub, open the pull request from `forks` and check the version
-   text and its parent links.
-2. Merge it if you are happy with it.
-3. In Pages CMS under **Poem versions**, open the new version and turn
-   **Draft** off. It joins the tree on the poem page and the homepage,
-   with changes from its parent highlighted and credit to every earlier
-   author. The poem's scribble in the index grows a branch and a dot.
+1. In Pages CMS under **Poem versions** (or Studio → Needs attention),
+   open the new draft and check the text and its parent links.
+2. To publish, turn **Draft** off. It joins the tree on the poem page
+   and the homepage, with changes from its parent highlighted and
+   credit to every earlier author. The poem's scribble in the index
+   grows a branch and a dot. To reject it, delete the entry.
 
 If a reader used the copy or email option instead, add their text the
 same way by hand in **Poem versions**: author, body exactly as sent,
@@ -82,7 +82,8 @@ The Send button needs two Cloudflare secret environment variables
 there, never in this repository:
 
 - `GITHUB_TOKEN`: a fine-grained GitHub token for this repository with
-  Contents read/write and Pull requests read/write.
+  Contents read and write. Read-only tokens will make Send fail with a
+  403 from GitHub, which the endpoint reports as a write failure.
 - `GITHUB_REPO`: `owner/repo` for this site's repository.
 - `STUDIO_PASSWORD`: a password only you know. It locks `/studio` on
   the live site (sign in with username `studio`). Until it is set, the
@@ -213,8 +214,8 @@ Redeploy after setting secrets (push any commit, or rerun step 3).
    open `/studio` and sign in with username `studio` plus your
    password. Bookmark it.
 5. Test the full loop: fork a poem with **Make it yours**, confirm a
-   pull request appears on GitHub, merge it, then in Pages CMS under
-   Poem versions turn Draft off. The version joins the tree.
+   new draft appears under Poem versions in Pages CMS, then turn Draft
+   off. The version joins the tree.
 
-Reader submissions only ever land as drafts on the `forks` branch for
-your review, never straight on the live site.
+Reader submissions only ever land as drafts for your review, never
+straight on the live site.

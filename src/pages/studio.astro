@@ -18,7 +18,7 @@ import site from '../data/site.json';
 // - Explains and links to Pages CMS, the dashboard where every poem,
 //   project, version, and setting is added, edited, or deleted through
 //   forms. Saving there commits to GitHub; Cloudflare publishes.
-// - Lists reader submissions waiting on the GitHub forks branch.
+// - Surfaces draft submissions under Needs attention for review.
 // - Summarises content by type with drafts up front, so the page stays
 //   calm no matter how much content accumulates. Full lists sit inside
 //   collapsed groups, one row per entry with edit/file links.
@@ -145,21 +145,17 @@ const backupData = { poems, versions, projects, experience, education, creators 
         </dl>
       </section>
 
-      <section class="card" id="studio-pending" data-repo={repoSlug}>
+      <section class="card">
         <span class="card-icon" aria-hidden="true"><GitFork size={20} /></span>
         <h2>Reader versions waiting</h2>
         <p>
-          “Make it yours” submissions from the poem pages land here as draft files on
-          the <span class="mono">forks</span> branch, with a pull request to review.
-          Nothing appears on the site until you approve it.
+          “Make it yours” submissions from the poem pages land as draft versions in
+          this repository. They never appear on the site until approved, and they
+          show up under Needs attention below and in Pages CMS.
         </p>
-        <p class="card-status" id="pending-status" aria-live="polite">
-          Checking the forks branch…
-        </p>
-        <ul class="pending-list" id="pending-list"></ul>
         <p class="card-note">
-          To approve one: merge its pull request on GitHub, then open Pages CMS under
-          Poem versions and turn Draft off. To reject it, close the pull request.
+          To approve one: open it in Pages CMS under Poem versions, check the text
+          and its parent links, then turn Draft off. To reject it, delete the entry.
         </p>
       </section>
     </div>
@@ -323,55 +319,6 @@ const backupData = { poems, versions, projects, experience, education, creators 
         });
       }
 
-      var card = document.getElementById('studio-pending');
-      var pendingStatus = document.getElementById('pending-status');
-      var pendingList = document.getElementById('pending-list');
-      if (card && pendingStatus && pendingList) {
-        var repo = card.dataset.repo || '';
-        if (!repo) {
-          pendingStatus.textContent =
-            'Add this site repository URL in Site settings (Pages CMS) to see submissions here.';
-        } else {
-          fetch('https://api.github.com/repos/' + repo + '/contents/src/content/versions?ref=forks', {
-            headers: { accept: 'application/vnd.github+json' },
-          })
-            .then(function (res) {
-              if (res.status === 404) {
-                pendingStatus.textContent =
-                  'No forks branch yet. The first reader submission on the live site creates it.';
-                return null;
-              }
-              if (!res.ok) throw new Error(String(res.status));
-              return res.json();
-            })
-            .then(function (files) {
-              if (!files) return;
-              if (!files.length) {
-                pendingStatus.textContent = 'The forks branch exists but holds no versions yet.';
-                return;
-              }
-              pendingStatus.textContent = files.length + ' submission file(s) waiting for review:';
-              files.forEach(function (file) {
-                var li = document.createElement('li');
-                var a = document.createElement('a');
-                a.href =
-                  'https://github.com/' +
-                  repo +
-                  '/blob/forks/src/content/versions/' +
-                  encodeURIComponent(file.name);
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                a.textContent = file.name;
-                li.appendChild(a);
-                pendingList.appendChild(li);
-              });
-            })
-            .catch(function () {
-              pendingStatus.textContent =
-                'Could not reach GitHub just now. Reader submissions also arrive as pull requests.';
-            });
-        }
-      }
     })();
   </script>
 
