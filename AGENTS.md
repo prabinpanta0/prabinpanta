@@ -107,7 +107,11 @@ requirements record. Follow it before making design or code choices.
   all sample poems and versions through Pages CMS; the deployed site
   is a direct Wrangler upload, so CMS commits alone do not redeploy
   it. After pulling CMS deletions, redeploy with
-  `wrangler pages deploy dist` to make the live site match.
+  `wrangler pages deploy dist` to make the live site match. CMS date
+  fields now default to empty (`default: ""`) and the filename field
+  was removed from create forms (auto templates only), verified via
+  Pages CMS MCP by creating and deleting an untitled, undated test
+  poem that stored no date or title.
 - The Pages project is now Git-connected (source:
   `prabinpanta0/prabinpanta`, production branch `main`, build command
   `npm run build`, output `dist`), so pushes and Pages CMS commits
