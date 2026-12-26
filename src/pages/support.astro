@@ -10,6 +10,7 @@ const email = site.email?.trim();
 // One-off jobs paid as a single Patreon month at a custom amount.
 const siteSetupPrice = '$40';
 const networkSetupPrice = '$30';
+const ebookPrice = '$25';
 const commissionMailto = email
   ? `mailto:${email}?subject=${encodeURIComponent('Commission enquiry')}&body=${encodeURIComponent(
       'Hello Prabin,\n\nI would like to commission some work.\n\nWhat I need:\nWhen I need it by:\nMy budget:\n\nThank you.',
@@ -89,6 +90,14 @@ const commissionMailto = email
           <span class="mono">{networkSetupPrice}</span> for one month. Your
           Linux setup reviewed and configured for failover or load balancing
           across two or more connections.
+        </li>
+        <li>
+          <strong>Your manuscript as a finished ebook.</strong>{' '}
+          <span class="mono">{ebookPrice}</span> for one month. Send a
+          poetry collection or short book as text, and get back a typeset
+          PDF and EPUB you can keep, share, or sell. Sample of the work:
+          the <a href="/graveyard/">Graveyard of Words</a> downloads on
+          this site.
         </li>
       </ul>
       <p class="section-text">
