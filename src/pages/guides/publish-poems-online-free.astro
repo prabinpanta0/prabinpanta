@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ScribbleDivider from '../../components/ScribbleDivider.astro';
+---
+
+<BaseLayout
+  title="Publish Your Poems Online, Free and Forkable | Prabin Panta"
+  description="How to publish poems online for free under CC BY-SA, let readers fork their own versions, and keep a typeset PDF and EPUB edition. Includes the open-source template behind this site."
+>
+  <div class="page">
+    <h1>Publish your poems online, free and forkable</h1>
+
+    <p class="lede">
+      A poem online usually sits still: read, liked, forgotten. There is
+      another option. Publish the poem under a share-alike licence, and let
+      readers make their own versions of it, with your original untouched
+      and every version credited in a chain. This page explains how that
+      works, and how to set it up for your own writing at no cost.
+    </p>
+
+    <ScribbleDivider />
+
+    <h2>The model</h2>
+    <ul class="offer-list">
+      <li>
+        <strong>Poems as files.</strong> Each poem is a plain text file in a
+        GitHub repository. No database, no accounts, no passwords to lose.
+      </li>
+      <li>
+        <strong>Readers fork.</strong> On each poem page, a reader can edit
+        a copy in place and submit their version. It arrives as an
+        unpublished draft.
+      </li>
+      <li>
+        <strong>You review.</strong> Drafts wait in a simple dashboard
+        (Pages CMS). Publish by flipping a flag, decline by deleting the
+        file. Approved versions join a tree under the original, with
+        changes highlighted.
+      </li>
+      <li>
+        <strong>Licence does the sharing.</strong> Poems carry CC BY-SA 4.0:
+        anyone may read, copy, adapt, and even sell copies that keep
+        credit and share-alike terms. The work spreads without permission
+        requests, and stays credited by construction.
+      </li>
+    </ul>
+
+    <h2>Set it up</h2>
+    <p class="section-text">
+      The code behind this site is open source and packaged as a template:{' '}
+      <a href="https://github.com/prabinpanta0/poem-site-template" target="_blank" rel="noopener noreferrer">poem-site-template on GitHub</a>.
+      It is an Astro site with Svelte only where interaction is needed,
+      hosted free on Cloudflare Pages, with Pages CMS for publishing. The
+      repository includes a setup guide (about 30 minutes): put the code on
+      your GitHub, replace the sample poem and biography with yours,
+      connect Cloudflare Pages, and optionally switch on the reader fork
+      form with two environment variables.
+    </p>
+    <p class="section-text">
+      A working example of the model at book length is{' '}
+      <a href="/graveyard/">Graveyard of Words</a> on this site: fifty
+      poems in ten chapters, written as a book, published open when no
+      publisher took it, free in the browser and as a typeset PDF and
+      EPUB download.
+    </p>
+
+    <h2>Prefer it done for you?</h2>
+    <p class="section-text">
+      The <a href="/support/">Support page</a> lists fixed one-month
+      offers paid through Patreon: a personal site like this one set up
+      with your own writing (the open template, configured for you), and a
+      manuscript typeset into a finished PDF and EPUB. Email first so the
+      month is booked before you pay.
+    </p>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
+    }
+
+    h2 {
+      margin-top: 2.5rem;
+      font-size: 1.6rem;
+    }
+
+    .lede {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+      font-size: 1.15rem;
+    }
+
+    .section-text {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+    }
+
+    .offer-list {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+      padding-left: 1.5rem;
+    }
+
+    .offer-list li {
+      margin-top: 0.75rem;
+    }
+  </style>
+</BaseLayout>

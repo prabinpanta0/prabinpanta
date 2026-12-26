@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ScribbleDivider from '../../components/ScribbleDivider.astro';
+---
+
+<BaseLayout
+  title="Multi-WAN Failover and Load Balancing on Linux | Prabin Panta"
+  description="How MPTCP endpoint health checks, fwmark routing tables, and nftables marking give a Linux host automatic multi-WAN failover and weighted load balancing. Includes the open-source quanta-bond tool."
+>
+  <div class="page">
+    <h1>Multi-WAN failover and load balancing on Linux</h1>
+
+    <p class="lede">
+      Two internet connections are better than one, until a router dies at
+      the wrong moment and Linux keeps happily routing into the void. This
+      page explains the moving parts behind automatic failover and weighted
+      load balancing over more than one WAN, and points at the open-source
+      tool built for exactly that job.
+    </p>
+
+    <ScribbleDivider />
+
+    <h2>Why one default route is not enough</h2>
+    <p class="section-text">
+      A typical Linux host has one default route. When that link drops,
+      nothing notices quickly enough for you, and existing connections die
+      with it. Multi-WAN setups fix this in layers: every uplink gets its
+      own routing table, traffic is marked as it leaves, and something has
+      to watch the health of each link and move the marks around when a
+      link fails.
+    </p>
+
+    <h2>The pieces</h2>
+    <ul class="offer-list">
+      <li>
+        <strong>Per-link routing tables.</strong> Each WAN gets its own
+        table with a default route through that link, plus fwmark rules
+        that send marked traffic into the right table.
+      </li>
+      <li>
+        <strong>Endpoint health checks.</strong> Multipath TCP endpoints
+        are monitored continuously. Below two healthy WANs, previously
+        applied marking is torn down so the main table governs the sole
+        remaining path, instead of flows staying marked toward a dead
+        link.
+      </li>
+      <li>
+        <strong>Weighted load balancing (opt-in).</strong> When enabled in
+        config, new flows are assigned to uplinks by weight, the assignment
+        is pinned with connection tracking, and each path is masqueraded
+        correctly. NetworkManager's main routing table is never modified;
+        quanta-bond only touches its own tables, rules, and nftables table.
+      </li>
+      <li>
+        <strong>Atomic firewall reloads and clean stops.</strong> Rules are
+        applied in a single nftables transaction, and stopping the service
+        removes every applied route, so a crash never leaves half-applied
+        policy behind.
+      </li>
+    </ul>
+
+    <h2>Try it</h2>
+    <p class="section-text">
+      <a href="https://github.com/Nefas-Dei/quanta-bond" target="_blank" rel="noopener noreferrer">quanta-bond</a>{' '}
+      is the open-source Rust tool behind this page, released under
+      Apache-2.0 with a full guide, a man page, and a changelog. On NixOS
+      it installs as a module; elsewhere, <span class="mono">install.sh</span>{' '}
+      builds with Cargo and installs the binary plus a systemd service.
+      Everything is opt-in by default: out of the box it monitors and
+      fails over, and only load-balances when you enable it.
+    </p>
+    <p class="section-text">
+      Stuck on your own topology (two ISPs at home, a travel router, a
+      small office uplink)? The <a href="/support/">Support page</a> lists a
+      one-month multi-WAN setup help offer. Bring your current routing
+      tables and the tool's logs, and your setup gets reviewed and
+      configured for failover or balanced traffic across your links.
+    </p>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
+    }
+
+    h2 {
+      margin-top: 2.5rem;
+      font-size: 1.6rem;
+    }
+
+    .lede {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+      font-size: 1.15rem;
+    }
+
+    .section-text {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+    }
+
+    .offer-list {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+      padding-left: 1.5rem;
+    }
+
+    .offer-list li {
+      margin-top: 0.75rem;
+    }
+  </style>
+</BaseLayout>
