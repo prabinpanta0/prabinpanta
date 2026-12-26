@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import site from '../data/site.json';
+
+const email = site.email?.trim();
+---
+
+<BaseLayout
+  title="Terms | Prabin Panta"
+  description="Terms for reading, forking, and reusing the poems and software on this site."
+>
+  <div class="page">
+    <h1>Terms</h1>
+
+    <h2>Poems</h2>
+    <p class="section-text">
+      Poems on this site are published under the Creative Commons
+      Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0). You
+      may read, copy, share, and adapt them, including commercially, with
+      credit to the author and to earlier contributors, and under the same
+      licence. The licence deed is linked on every poem page.
+    </p>
+
+    <h2>Reader versions</h2>
+    <p class="section-text">
+      A version submitted through the "Make it yours" form is reviewed by
+      hand before it can appear on the site. Submissions may be edited for
+      presentation or declined, and unpublished drafts may be deleted.
+      Original poems are never modified by reader versions. Submitting a
+      version means you agree it can be published under CC BY-SA 4.0 with
+      credit to you and to earlier authors in the version chain.
+    </p>
+
+    <h2>Software</h2>
+    <p class="section-text">
+      Open-source projects linked from the Work page carry their own
+      licences in their repositories. Those licence texts govern reuse of
+      the code, not these terms.
+    </p>
+
+    <h2>No warranty</h2>
+    <p class="section-text">
+      Content here is provided as-is, without warranty of any kind. The
+      author is not liable for how published texts or code are reused by
+      others, within or outside their licences.
+    </p>
+
+    <h2>Contact</h2>
+    <p class="section-text">
+      {email ? <a href={`mailto:${email}`}>{email}</a> : 'Use the email address on the Support page'}{' '}
+      for anything about these terms.
+    </p>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    h2 {
+      margin-top: 2.25rem;
+    }
+
+    .section-text {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+    }
+  </style>
+</BaseLayout>

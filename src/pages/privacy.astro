@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import site from '../data/site.json';
+
+const email = site.email?.trim();
+---
+
+<BaseLayout
+  title="Privacy | Prabin Panta"
+  description="What this site collects, and what it does not. No accounts, no tracking by this site."
+>
+  <div class="page">
+    <h1>Privacy</h1>
+
+    <p class="section-text">
+      This site is run by Prabin Panta (Nefas Dei) and can be contacted at{' '}
+      {email ? <a href={`mailto:${email}`}>{email}</a> : 'the email address on the Support page'}.
+    </p>
+
+    <h2>Reading</h2>
+    <p class="section-text">
+      There are no user accounts on this site, and the site itself sets no
+      tracking or analytics cookies. Your light/dark theme choice is stored
+      in your own browser (local storage) and never leaves your device.
+      Fonts are served from this site, not from a third party.
+    </p>
+    <p class="section-text">
+      The site is hosted on Cloudflare Pages. Like any host, Cloudflare
+      processes standard request data (such as IP address and browser type)
+      to deliver pages and for security, under Cloudflare's own policies.
+    </p>
+
+    <h2>Forking a poem</h2>
+    <p class="section-text">
+      The "Make it yours" form on poem pages asks for a display name and
+      your version of the poem text, with an optional email address and
+      website. A small site function commits your submission as an
+      unpublished draft file in the site's repository so it can be reviewed
+      before anything appears here. An optional email or website is kept in
+      that draft file for review only and is never published on the site.
+      If the function is unavailable, the form falls back to copying the
+      text or sending it with your own email app, which handles your data
+      under its own terms.
+    </p>
+
+    <h2>Support and purchases</h2>
+    <p class="section-text">
+      Memberships and one-time purchases are processed by Patreon, and any
+      future purchases by other named providers, under their privacy
+      policies. This site does not receive or store your card details.
+    </p>
+
+    <h2>Contact</h2>
+    <p class="section-text">
+      Questions about this page, or a request to remove a fork submission:
+      email above and it will be handled by hand.
+    </p>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    h2 {
+      margin-top: 2.25rem;
+    }
+
+    .section-text {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+    }
+  </style>
+</BaseLayout>

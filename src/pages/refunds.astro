@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import site from '../data/site.json';
+
+const email = site.email?.trim();
+---
+
+<BaseLayout
+  title="Refunds | Prabin Panta"
+  description="Refund policy for digital bundles, Patreon memberships, and commissions on this site."
+>
+  <div class="page">
+    <h1>Refunds</h1>
+
+    <h2>Digital bundles</h2>
+    <p class="section-text">
+      One-time digital purchases (for example the Graveyard of Words PDF
+      and EPUB bundle) are delivered as instant downloads through the
+      platform you buy on, currently Patreon Shop. The same texts are also
+      published free under CC BY-SA 4.0 on the{' '}
+      <a href="/graveyard/">Graveyard of Words</a> page, so a purchase is a
+      way to support the work and keep the book in one file, not a way to
+      unlock otherwise hidden content.
+    </p>
+    <p class="section-text">
+      If a file does not download or arrives corrupted, email{' '}
+      {email ? <a href={`mailto:${email}`}>{email}</a> : 'the address on the Support page'}{' '}
+      within 14 days of purchase and you will get a working copy or a
+      refund through the platform of purchase where that platform allows
+      it. Because delivery is instant and the content is also freely
+      available, change-of-mind refunds on downloaded files are decided
+      case by case; asking politely costs nothing.
+    </p>
+
+    <h2>Patreon memberships</h2>
+    <p class="section-text">
+      Memberships are billed and managed by Patreon. You can change your
+      amount or cancel at any time on Patreon, and access continues until
+      the end of the paid period. Refunds of Patreon charges follow
+      Patreon's own policies.
+    </p>
+
+    <h2>Commissions</h2>
+    <p class="section-text">
+      Commissioned work agreed by email is priced and scheduled before it
+      starts, and nothing starts until the price is agreed. If agreed work
+      cannot be delivered, any payment taken for the undelivered part is
+      returned through the payment channel used.
+    </p>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    h2 {
+      margin-top: 2.25rem;
+    }
+
+    .section-text {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+    }
+  </style>
+</BaseLayout>
