@@ -55,6 +55,10 @@ content:
         label: Draft (hide from site)
         type: boolean
         default: false
+      - name: collection
+        label: Collection (optional, e.g. graveyard-of-words)
+        type: string
+        required: false
   - name: versions
     label: Poem versions
     type: collection

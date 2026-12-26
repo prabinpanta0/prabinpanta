@@ -34,6 +34,14 @@ const commissionMailto = email
       </p>
     </div>
 
+    <div class="intro-block">
+      <p>
+        New here? Start with <a href="/graveyard/">Graveyard of Words</a>,
+        fifty poems in ten chapters. It was written as a book, no publisher
+        took it, so it is published here open instead.
+      </p>
+    </div>
+
     {
       patreonUrl ? (
         <section aria-labelledby="patreon-title">
@@ -42,6 +50,9 @@ const commissionMailto = email
             Patreon is where monthly support for the poems and the open
             source projects lives. Memberships are managed on Patreon, and
             every amount goes towards keeping both free to read and use here.
+            The tiers today are <span class="mono">lector</span> at $2 a
+            month and <span class="mono">Comes</span> at $5 a month, with a
+            free tier for following along.
           </p>
           <p class="cta-row">
             <a class="cta" href={patreonUrl} target="_blank" rel="noopener noreferrer">

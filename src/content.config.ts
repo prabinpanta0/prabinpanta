@@ -19,6 +19,10 @@ const poems = defineCollection({
     body: z.string(),
     date: optionalDate,
     draft: z.boolean().default(false),
+    // Optional book/collection slug this poem belongs to, in reading
+    // order (for example `graveyard-of-words`). Listed on the
+    // collection page in file order; the poems index stays newest-first.
+    collection: z.string().optional(),
     // Optional picture made for this poem, credited where it appears.
     image: z.string().optional(),
     imageAlt: z.string().optional(),

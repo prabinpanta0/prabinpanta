@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ScribbleDivider from '../components/ScribbleDivider.astro';
+import { getPublishedPoems } from '../lib/content';
+import site from '../data/site.json';
+
+const all = await getPublishedPoems();
+const book = all
+  .filter((poem) => poem.data.collection === 'graveyard-of-words')
+  .sort((a, b) => a.id.localeCompare(b.id));
+
+// Ten chapters of five poems, in the order the book was written.
+const chapters = [];
+for (let i = 0; i < book.length; i += 5) {
+  chapters.push({
+    label: `0.${String(chapters.length + 1).padStart(2, '0')}`,
+    poems: book.slice(i, i + 5),
+  });
+}
+
+const patreonUrl = site.patreonUrl?.trim();
+---
+
+<BaseLayout
+  title="Graveyard of Words | Prabin Panta"
+  description="Graveyard of Words: fifty poems on heartbreak, healing, and finding yourself in the dark. Free to read here under CC BY-SA 4.0."
+>
+  <div class="page">
+    <h1>Graveyard of Words</h1>
+    <p class="lede">
+      Poetry on heartbreak, healing, and finding yourself in the dark. Fifty
+      poems in ten chapters, by Nefas Dei.
+    </p>
+    <p class="section-text">
+      This collection was written as a book. No publisher took it, so it lives
+      here instead, free to read and reuse under CC BY-SA 4.0, in the order it
+      was written. Every poem can be forked from its own page: edit it, send
+      your version, and it joins the tree once reviewed.
+    </p>
+    <p class="section-text">
+      Prefer one file?
+      <a href="/downloads/graveyard-of-words.pdf">Download the whole collection as a PDF</a>,
+      typeset as a small book. If the poems are worth something to you, support
+      keeps them free for everyone else.
+      {
+        patreonUrl ? (
+          <>
+            {' '}<a href={patreonUrl} target="_blank" rel="noopener noreferrer">Support on Patreon</a>
+          </>
+        ) : null
+      }
+    </p>
+
+    <ScribbleDivider />
+
+    {
+      chapters.map((chapter) => (
+        <section aria-label={`Chapter ${chapter.label}`}>
+          <h2 class="chapter-label mono">{chapter.label}</h2>
+          <ol class="toc">
+            {chapter.poems.map((poem) => (
+              <li>
+                <a class="serif" href={`/poems/${poem.id}/`}>{poem.data.title}</a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    .lede {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+      font-size: 1.15rem;
+    }
+
+    .section-text {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+    }
+
+    .chapter-label {
+      margin-top: 2.5rem;
+      font-size: 0.95rem;
+      opacity: 0.75;
+    }
+
+    .toc {
+      margin: 0.75rem 0 0;
+      padding-left: 1.5rem;
+      max-width: 42rem;
+    }
+
+    .toc li {
+      margin-top: 0.55rem;
+      font-size: 1.15rem;
+    }
+  </style>
+</BaseLayout>
