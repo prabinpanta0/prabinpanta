@@ -19,6 +19,7 @@ for (let i = 0; i < book.length; i += 5) {
 }
 
 const patreonUrl = site.patreonUrl?.trim();
+const dodoUrl = site.dodoBundleUrl?.trim();
 ---
 
 <BaseLayout
@@ -51,6 +52,18 @@ const patreonUrl = site.patreonUrl?.trim();
         ) : null
       }
     </p>
+
+    {
+      dodoUrl ? (
+        <p class="section-text">
+          The PDF and EPUB above are free, always. If you would rather pay
+          for the bundle as a one-time purchase instead of joining Patreon,
+          the <a href={dodoUrl} target="_blank" rel="noopener noreferrer">supporting bundle ($10, PDF + EPUB in one zip)</a>{' '}
+          does the same job, and the money reaches the author through a
+          payout to Nepal.
+        </p>
+      ) : null
+    }
 
     <ScribbleDivider />
 
