@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ScribbleDivider from '../components/ScribbleDivider.astro';
+import Heart from '@lucide/astro/icons/heart';
+import Mail from '@lucide/astro/icons/mail';
+import site from '../data/site.json';
+
+const patreonUrl = site.patreonUrl?.trim();
+const email = site.email?.trim();
+const commissionMailto = email
+  ? `mailto:${email}?subject=${encodeURIComponent('Commission enquiry')}&body=${encodeURIComponent(
+      'Hello Prabin,\n\nI would like to commission some work.\n\nWhat I need:\nWhen I need it by:\nMy budget:\n\nThank you.',
+    )}`
+  : '';
+---
+
+<BaseLayout
+  title="Support : Prabin Panta"
+  description="Support the poems and open source software on this site through Patreon, or commission a website, tool, or systems work by email."
+>
+  <div class="page">
+    <h1>Support</h1>
+
+    <div class="intro-block">
+      <p>
+        The poems here are free to read and reuse under CC BY-SA 4.0, and the
+        software on the Work page is open source. Nothing on this site sits
+        behind a payment. If something here is useful to you, there are two
+        ways to pay for it: a monthly amount on Patreon, or a paid commission
+        for work you need done.
+      </p>
+    </div>
+
+    {
+      patreonUrl ? (
+        <section aria-labelledby="patreon-title">
+          <h2 id="patreon-title">Support on Patreon</h2>
+          <p class="section-text">
+            Patreon is where monthly support for the poems and the open
+            source projects lives. Memberships are managed on Patreon, and
+            every amount goes towards keeping both free to read and use here.
+          </p>
+          <p class="cta-row">
+            <a class="cta" href={patreonUrl} target="_blank" rel="noopener noreferrer">
+              <span class="cta-icon" aria-hidden="true">
+                <Heart size={18} />
+              </span>
+              Join on Patreon
+            </a>
+          </p>
+        </section>
+      ) : null
+    }
+
+    <ScribbleDivider />
+
+    <section aria-labelledby="commission-title">
+      <h2 id="commission-title">Commission a piece of work</h2>
+      <p class="section-text">
+        Small jobs taken on directly by email:
+      </p>
+      <ul class="offer-list">
+        <li>A personal website like this one, built with Astro and hosted on Cloudflare.</li>
+        <li>A command line tool, or a small systems program in Rust or C++.</li>
+        <li>Help with networking, routing, or Linux based tooling.</li>
+      </ul>
+      <p class="section-text">
+        It starts with one email saying what you need, when you need it by,
+        and the budget you have in mind. You get a reply with a price and a
+        timeline before any work starts, and nothing starts until you agree
+        to it. Payment details are arranged by email once a job is agreed.
+      </p>
+      {
+        commissionMailto ? (
+          <p class="cta-row">
+            <a class="cta" href={commissionMailto}>
+              <span class="cta-icon" aria-hidden="true">
+                <Mail size={18} />
+              </span>
+              Email about a commission
+            </a>
+          </p>
+        ) : null
+      }
+    </section>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    .intro-block {
+      max-width: 42rem;
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+    }
+
+    .intro-block p {
+      margin: 0 0 1rem;
+      text-wrap: pretty;
+    }
+
+    section {
+      margin: 0 0 3rem;
+      min-width: 0;
+    }
+
+    section h2 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+    }
+
+    .section-text {
+      max-width: 42rem;
+      margin: 0 0 1rem;
+      text-wrap: pretty;
+    }
+
+    .offer-list {
+      max-width: 42rem;
+      margin: 0 0 1rem;
+      padding-left: 1.4rem;
+    }
+
+    .offer-list li {
+      margin: 0 0 0.5rem;
+    }
+
+    .cta-row {
+      margin: 1.25rem 0 0;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding: 0.55rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--fg);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .cta:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    .cta-icon {
+      display: inline-flex;
+      flex: none;
+      color: var(--words);
+    }
+
+    @media (min-width: 48rem) {
+      .page {
+        padding-inline: 2rem;
+      }
+    }
+  </style>
+</BaseLayout>
