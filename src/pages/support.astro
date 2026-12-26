@@ -7,6 +7,7 @@ import site from '../data/site.json';
 
 const patreonUrl = site.patreonUrl?.trim();
 const email = site.email?.trim();
+const dodoTemplateUrl = site.dodoTemplateUrl?.trim();
 // One-off jobs paid as a single Patreon month at a custom amount.
 const siteSetupPrice = '$40';
 const networkSetupPrice = '$30';
@@ -88,6 +89,15 @@ const commissionMailto = email
           <a href="https://github.com/prabinpanta0/poem-site-template" target="_blank" rel="noopener noreferrer">poem-site-template</a>{' '}
           if you would rather set it up yourself, with the{' '}
           <a href="/guides/publish-poems-online-free/">publishing guide</a> beside it.
+          {
+            dodoTemplateUrl ? (
+              <>
+                {' '}Or buy the template as one zip file for $10 through{' '}
+                <a href={dodoTemplateUrl} target="_blank" rel="noopener noreferrer">Dodo Payments</a>
+                {' '}and set it up from the included guide.
+              </>
+            ) : null
+          }
         </li>
         <li>
           <strong>Multi-WAN setup help with quanta-bond.</strong>{' '}
