@@ -11,6 +11,9 @@ import {
   POEM_AUTHOR,
   getPublishedPoems,
   getPublishedVersions,
+  getPublishedCollections,
+  collectionPoems,
+  collectionOfPoem,
   poemLabel,
   poemFirstLine,
   formatDate,
@@ -40,6 +43,17 @@ interface Props {
 const { poem, newer, older } = Astro.props;
 const allPoems = await getPublishedPoems();
 const versions = await getPublishedVersions();
+const collections = await getPublishedCollections();
+const collection = collectionOfPoem(poem.id, collections);
+const collectionItems = collection ? collectionPoems(collection, allPoems) : [];
+const itemIndex = collection ? collectionItems.findIndex((item) => item.id === poem.id) : -1;
+const prevInBook = itemIndex > 0 ? collectionItems[itemIndex - 1] : null;
+const nextInBook =
+  itemIndex >= 0 && itemIndex < collectionItems.length - 1
+    ? collectionItems[itemIndex + 1]
+    : null;
+const collectionPdf = collection?.data.pdf?.trim();
+const collectionEpub = collection?.data.epub?.trim();
 const treeNodes = displayTreeOf(poemKey(poem.id), allPoems, versions);
 const versionCount = countDescendants(poemKey(poem.id), versions);
 
@@ -70,6 +84,25 @@ const description = poemFirstLine(poem.data.body);
     </div>
 
     {title ? <h1>{title}</h1> : <h1 class="visually-hidden">{poem.data.date ? `Poem from ${formatDate(poem.data.date)}` : poemLabel(poem)}</h1>}
+
+    {
+      collection ? (
+        <div class="poem-collection">
+          <p>
+            From the collection{' '}
+            <a href={`/collections/${collection.id}/`}>{collection.data.title}</a>
+          </p>
+          {collectionPdf || collectionEpub ? (
+            <p>
+              Whole collection:{' '}
+              {collectionPdf ? <a href={collectionPdf}>PDF</a> : null}
+              {collectionPdf && collectionEpub ? ' or ' : null}
+              {collectionEpub ? <a href={collectionEpub}>EPUB</a> : null}
+            </p>
+          ) : null}
+        </div>
+      ) : null
+    }
 
     {
       poem.data.image ? (
@@ -136,6 +169,33 @@ const description = poemFirstLine(poem.data.body);
       }
     </section>
 
+    {
+      collection && (prevInBook || nextInBook) ? (
+        <nav class="poem-nav book-nav" aria-label={`More from ${collection.data.title}`}>
+          {
+            prevInBook ? (
+              <a class="poem-nav-link" href={`/poems/${prevInBook.id}/`}>
+                <span class="poem-nav-label">Previous in this collection</span>
+                <span class="poem-nav-title">{poemLabel(prevInBook)}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            nextInBook ? (
+              <a class="poem-nav-link poem-nav-next" href={`/poems/${nextInBook.id}/`}>
+                <span class="poem-nav-label">Next in this collection</span>
+                <span class="poem-nav-title">{poemLabel(nextInBook)}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+        </nav>
+      ) : null
+    }
+
     <nav class="poem-nav" aria-label="More poems">
       {
         older ? (
@@ -181,6 +241,30 @@ const description = poemFirstLine(poem.data.body);
       margin: 0;
       color: var(--muted);
       font-size: 0.95rem;
+    }
+
+    .poem-collection {
+      margin: -1.25rem 0 2rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .poem-collection p {
+      margin: 0;
+    }
+
+    .poem-collection p + p {
+      margin-top: 0.35rem;
+    }
+
+    .poem-collection a {
+      color: var(--fg);
+    }
+
+    .book-nav {
+      margin-top: 2.25rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
     }
 
     .head-scribble {

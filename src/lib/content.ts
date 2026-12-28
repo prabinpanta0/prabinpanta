@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import site from '../data/site.json';
 
 export type Poem = CollectionEntry<'poems'>;
+export type PoemCollection = CollectionEntry<'poemCollections'>;
 export type Version = CollectionEntry<'versions'>;
 export type Project = CollectionEntry<'projects'>;
 export type Experience = CollectionEntry<'experience'>;
@@ -27,6 +28,39 @@ export async function getPublishedPoems(): Promise<Poem[]> {
   const poems = await getCollection('poems', ({ data }) => !data.draft);
   return poems.sort(
     (a, b) => poemDateValue(b) - poemDateValue(a) || b.id.localeCompare(a.id),
+  );
+}
+
+// Published collections (books/series) in file order.
+export async function getPublishedCollections(): Promise<PoemCollection[]> {
+  const entries = await getCollection('poemCollections', ({ data }) => !data.draft);
+  return entries.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+// A collection poem entry may be a plain slug or a file path saved by
+// the Pages CMS reference field. Both reduce to the poem's id.
+function poemSlugFromRef(ref: string): string {
+  const trimmed = ref.trim();
+  if (!trimmed) return '';
+  const base = trimmed.split('/').pop() ?? trimmed;
+  return base.replace(/\.(ya?ml)$/i, '');
+}
+
+// Poems of a collection in the order picked in Pages CMS. Entries that
+// no longer exist (deleted or draft poems) are skipped silently.
+export function collectionPoems(collection: PoemCollection, poems: Poem[]): Poem[] {
+  const byId = new Map(poems.map((poem) => [poem.id, poem]));
+  return collection.data.poems
+    .map((ref) => byId.get(poemSlugFromRef(ref)))
+    .filter((poem): poem is Poem => Boolean(poem));
+}
+
+// First collection that lists a poem, or null when it stands alone.
+export function collectionOfPoem(poemId: string, collections: PoemCollection[]): PoemCollection | null {
+  return (
+    collections.find((collection) =>
+      collection.data.poems.some((ref) => poemSlugFromRef(ref) === poemId),
+    ) ?? null
   );
 }
 

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ScribbleDivider from '../components/ScribbleDivider.astro';
 import site from '../data/site.json';
 
 const email = site.email?.trim();
@@ -12,49 +13,60 @@ const email = site.email?.trim();
   <div class="page">
     <h1>Privacy</h1>
 
-    <p class="section-text">
-      This site is run by Prabin Panta (Nefas Dei) and can be contacted at{' '}
-      {email ? <a href={`mailto:${email}`}>{email}</a> : 'the email address on the Support page'}.
-    </p>
+    <div class="intro-block">
+      <p>
+        This site is run by Prabin Panta (Nefas Dei). You can reach me at{' '}
+        {email ? <a href={`mailto:${email}`}>{email}</a> : 'the email address on the Support page'}.
+        There are no accounts and no tracking by this site.
+      </p>
+    </div>
 
-    <h2>Reading</h2>
-    <p class="section-text">
-      There are no user accounts on this site, and the site itself sets no
-      tracking or analytics cookies. Your light/dark theme choice is stored
-      in your own browser (local storage) and never leaves your device.
-      Fonts are served from this site, not from a third party.
-    </p>
-    <p class="section-text">
-      The site is hosted on Cloudflare Pages. Like any host, Cloudflare
-      processes standard request data (such as IP address and browser type)
-      to deliver pages and for security, under Cloudflare's own policies.
-    </p>
+    <ScribbleDivider />
 
-    <h2>Forking a poem</h2>
-    <p class="section-text">
-      The "Make it yours" form on poem pages asks for a display name and
-      your version of the poem text, with an optional email address and
-      website. A small site function commits your submission as an
-      unpublished draft file in the site's repository so it can be reviewed
-      before anything appears here. An optional email or website is kept in
-      that draft file for review only and is never published on the site.
-      If the function is unavailable, the form falls back to copying the
-      text or sending it with your own email app, which handles your data
-      under its own terms.
-    </p>
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">Reading</h2>
+      <p class="section-text">
+        The site sets no tracking or analytics cookies. Your light or dark
+        theme choice is stored in your own browser and never leaves your
+        device. Fonts are served from this site, not from a third party.
+      </p>
+      <p class="section-text">
+        The site is hosted on Cloudflare Pages. Like any host, Cloudflare
+        processes standard request data (such as IP address and browser type)
+        to deliver pages and for security, under Cloudflare's own policies.
+      </p>
+    </section>
 
-    <h2>Support and purchases</h2>
-    <p class="section-text">
-      Memberships and one-time purchases are processed by Patreon, and any
-      future purchases by other named providers, under their privacy
-      policies. This site does not receive or store your card details.
-    </p>
+    <section aria-labelledby="forking-title">
+      <h2 id="forking-title">Forking a poem</h2>
+      <p class="section-text">
+        The "Make it yours" form asks for a display name and your version of
+        the poem, plus an optional email address and website. A small site
+        function commits your submission as an unpublished draft file in the
+        site's repository so it can be reviewed before anything appears here.
+        The optional email or website stays in that draft file for review only
+        and is never published. If the function is unavailable, the form falls
+        back to copying the text or sending it with your own email app, which
+        handles your data under its own terms.
+      </p>
+    </section>
 
-    <h2>Contact</h2>
-    <p class="section-text">
-      Questions about this page, or a request to remove a fork submission:
-      email above and it will be handled by hand.
-    </p>
+    <section aria-labelledby="support-title">
+      <h2 id="support-title">Support and purchases</h2>
+      <p class="section-text">
+        Memberships and any one-time purchases are processed by Patreon under
+        its privacy policy. This site does not receive or store your card
+        details.
+      </p>
+    </section>
+
+    <section aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <p class="section-text">
+        Questions about this page, or a request to remove a fork submission:
+        email above and it will be handled by hand.
+      </p>
+    </section>
   </div>
 
   <style>
@@ -70,13 +82,37 @@ const email = site.email?.trim();
       font-size: clamp(2.4rem, 7vw, 3.8rem);
     }
 
-    h2 {
-      margin-top: 2.25rem;
+    .intro-block {
+      max-width: 42rem;
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+    }
+
+    .intro-block p {
+      margin: 0 0 1rem;
+      text-wrap: pretty;
+    }
+
+    section {
+      margin: 0 0 2.25rem;
+      min-width: 0;
+    }
+
+    section h2 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
     }
 
     .section-text {
       max-width: 42rem;
-      margin-top: 1.25rem;
+      margin: 0 0 1rem;
+      text-wrap: pretty;
+    }
+
+    @media (min-width: 48rem) {
+      .page {
+        padding-inline: 2rem;
+      }
     }
   </style>
 </BaseLayout>

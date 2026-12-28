@@ -55,10 +55,51 @@ content:
         label: Draft (hide from site)
         type: boolean
         default: false
-      - name: collection
-        label: Collection (optional, e.g. graveyard-of-words)
+  - name: collections
+    label: Collections (books and series)
+    type: collection
+    path: src/content/collections
+    format: yaml
+    filename: "{primary}.yml"
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Short description (shown under the title and in search results)
+        type: text
+        required: false
+      - name: intro
+        label: Introduction (plain text; blank line starts a new paragraph)
+        type: text
+        required: false
+      - name: poems
+        label: Poems in this collection (pick in reading order)
+        type: reference
+        required: false
+        options:
+          collection: poems
+          multiple: true
+          value: "{path}"
+          label: "{fields.title}"
+          search: title
+      - name: chapterSize
+        label: Poems per chapter (optional, e.g. 5)
+        type: number
+        required: false
+      - name: pdf
+        label: PDF download path (optional, e.g. /downloads/book.pdf)
         type: string
         required: false
+      - name: epub
+        label: EPUB download path (optional, e.g. /downloads/book.epub)
+        type: string
+        required: false
+      - name: draft
+        label: Draft (hide from site)
+        type: boolean
+        default: false
   - name: versions
     label: Poem versions
     type: collection

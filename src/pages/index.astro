@@ -13,6 +13,8 @@ import Mail from '@lucide/astro/icons/mail';
 import {
   getPublishedPoems,
   getPublishedVersions,
+  getPublishedCollections,
+  collectionPoems,
   getPublishedProjects,
   getPublishedExperience,
   getPublishedEducation,
@@ -31,6 +33,9 @@ const education = await getPublishedEducation();
 const newestPoem = poems[0];
 const treeNodes = newestPoem ? displayTreeOf(poemKey(newestPoem.id), poems, versions) : [];
 const versionCount = newestPoem ? countDescendants(poemKey(newestPoem.id), versions) : 0;
+const collections = (await getPublishedCollections())
+  .map((collection) => ({ collection, count: collectionPoems(collection, poems).length }))
+  .filter((entry) => entry.count > 0);
 const featuredProject = projects[0];
 const latestRole = experience[0];
 const latestEducation = education[0];
@@ -95,8 +100,8 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
 
     <ScribbleDivider />
 
-    <div class="focus-grid">
-      <section class="focus-panel" id="newest-poem" aria-labelledby="newest-title">
+    <div class="words-section">
+      <section class="focus-panel words-panel" id="newest-poem" aria-labelledby="newest-title">
         <div class="section-head">
           <h2 id="newest-title">Words</h2>
           <p class="section-note">
@@ -165,8 +170,30 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
             <p class="empty">No poems published yet. Check back soon.</p>
           )
         }
-      </section>
 
+        {
+          collections.length > 0 ? (
+            <div class="collections-line">
+              <span class="collections-label">Collections</span>
+              <ul class="collections-list">
+                {collections.map(({ collection, count }) => (
+                  <li>
+                    <a href={`/collections/${collection.id}/`}>
+                      <span class="serif">{collection.data.title}</span>
+                      <span class="collections-count">{count} poems</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null
+        }
+      </section>
+    </div>
+
+    <ScribbleDivider />
+
+    <div class="focus-grid">
       <section class="focus-panel" id="work-preview" aria-labelledby="work-preview-title">
         <div class="section-head">
           <h2 id="work-preview-title">Work</h2>
@@ -230,11 +257,8 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
           )
         }
       </section>
-    </div>
 
-    <ScribbleDivider />
-
-    <section class="section" id="about" aria-labelledby="about-title">
+      <section class="section" id="about" aria-labelledby="about-title">
       <div class="section-head">
         <h2 id="about-title">About</h2>
         <p class="section-note">Background</p>
@@ -258,10 +282,11 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
           ) : null
         }
       </ul>
-      <p class="feature-link">
-        <a href="/about">More about me</a>
-      </p>
-    </section>
+        <p class="feature-link">
+          <a href="/about">More about me</a>
+        </p>
+      </section>
+    </div>
   </div>
 
   <style>
@@ -312,10 +337,58 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
       font-weight: 500;
     }
 
+    .words-section {
+      min-width: 0;
+    }
+
+    .words-panel {
+      max-width: 46rem;
+    }
+
     .focus-grid {
       display: grid;
       gap: 2.25rem;
       min-width: 0;
+      align-items: start;
+    }
+
+    .collections-line {
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .collections-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .collections-list {
+      display: grid;
+      gap: 0.25rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .collections-list a {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.75rem;
+      min-height: 2.75rem;
+      padding: 0.3rem 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .collections-count {
+      color: var(--muted);
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 400;
     }
 
     .focus-panel {
@@ -484,7 +557,7 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
       }
 
       .focus-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
         gap: 2.75rem;
       }
     }

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ScribbleDivider from '../components/ScribbleDivider.astro';
 import site from '../data/site.json';
 
 const email = site.email?.trim();
@@ -12,44 +13,64 @@ const email = site.email?.trim();
   <div class="page">
     <h1>Terms</h1>
 
-    <h2>Poems</h2>
-    <p class="section-text">
-      Poems on this site are published under the Creative Commons
-      Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0). You
-      may read, copy, share, and adapt them, including commercially, with
-      credit to the author and to earlier contributors, and under the same
-      licence. The licence deed is linked on every poem page.
-    </p>
+    <div class="intro-block">
+      <p>
+        The poems are open. You can read, share, and build on them as long as
+        credit stays with the authors and the same licence carries forward.
+        The software has its own open-source licences in each repository.
+      </p>
+    </div>
 
-    <h2>Reader versions</h2>
-    <p class="section-text">
-      A version submitted through the "Make it yours" form is reviewed by
-      hand before it can appear on the site. Submissions may be edited for
-      presentation or declined, and unpublished drafts may be deleted.
-      Original poems are never modified by reader versions. Submitting a
-      version means you agree it can be published under CC BY-SA 4.0 with
-      credit to you and to earlier authors in the version chain.
-    </p>
+    <ScribbleDivider />
 
-    <h2>Software</h2>
-    <p class="section-text">
-      Open-source projects linked from the Work page carry their own
-      licences in their repositories. Those licence texts govern reuse of
-      the code, not these terms.
-    </p>
+    <section aria-labelledby="poems-title">
+      <h2 id="poems-title">Poems</h2>
+      <p class="section-text">
+        Poems on this site are published under the Creative Commons
+        Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0). You
+        may read, copy, share, and adapt them, including commercially, with
+        credit to the author and to earlier contributors, and under the same
+        licence. The licence deed is linked on every poem page.
+      </p>
+    </section>
 
-    <h2>No warranty</h2>
-    <p class="section-text">
-      Content here is provided as-is, without warranty of any kind. The
-      author is not liable for how published texts or code are reused by
-      others, within or outside their licences.
-    </p>
+    <section aria-labelledby="versions-title">
+      <h2 id="versions-title">Reader versions</h2>
+      <p class="section-text">
+        A version sent through the "Make it yours" form is reviewed by hand
+        before it can appear here. Submissions may be edited for presentation
+        or declined, and unpublished drafts may be deleted. Original poems are
+        never changed by reader versions. Sending a version means you agree it
+        can be published under CC BY-SA 4.0, with credit to you and to every
+        earlier author in the chain.
+      </p>
+    </section>
 
-    <h2>Contact</h2>
-    <p class="section-text">
-      {email ? <a href={`mailto:${email}`}>{email}</a> : 'Use the email address on the Support page'}{' '}
-      for anything about these terms.
-    </p>
+    <section aria-labelledby="software-title">
+      <h2 id="software-title">Software</h2>
+      <p class="section-text">
+        Open-source projects linked from the Work page carry their own
+        licences in their repositories. Those licence texts govern reuse of
+        the code, not these terms.
+      </p>
+    </section>
+
+    <section aria-labelledby="warranty-title">
+      <h2 id="warranty-title">No warranty</h2>
+      <p class="section-text">
+        Content here is provided as-is, without warranty of any kind. The
+        author is not liable for how published texts or code are reused by
+        others, inside or outside their licences.
+      </p>
+    </section>
+
+    <section aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <p class="section-text">
+        {email ? <a href={`mailto:${email}`}>{email}</a> : 'Use the email address on the Support page'}{' '}
+        for anything about these terms.
+      </p>
+    </section>
   </div>
 
   <style>
@@ -65,13 +86,37 @@ const email = site.email?.trim();
       font-size: clamp(2.4rem, 7vw, 3.8rem);
     }
 
-    h2 {
-      margin-top: 2.25rem;
+    .intro-block {
+      max-width: 42rem;
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+    }
+
+    .intro-block p {
+      margin: 0 0 1rem;
+      text-wrap: pretty;
+    }
+
+    section {
+      margin: 0 0 2.25rem;
+      min-width: 0;
+    }
+
+    section h2 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
     }
 
     .section-text {
       max-width: 42rem;
-      margin-top: 1.25rem;
+      margin: 0 0 1rem;
+      text-wrap: pretty;
+    }
+
+    @media (min-width: 48rem) {
+      .page {
+        padding-inline: 2rem;
+      }
     }
   </style>
 </BaseLayout>

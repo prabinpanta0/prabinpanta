@@ -5,6 +5,9 @@ import ScribbleDivider from '../../components/ScribbleDivider.astro';
 import {
   getPublishedPoems,
   getPublishedVersions,
+  getPublishedCollections,
+  collectionPoems,
+  collectionOfPoem,
   poemLabel,
   poemFirstLine,
   formatDate,
@@ -13,64 +16,104 @@ import { countDescendants, poemKey } from '../../lib/tree';
 
 const poems = await getPublishedPoems();
 const versions = await getPublishedVersions();
+const collections = await getPublishedCollections();
 const branchCounts = new Map(
   poems.map((poem) => [poem.id, countDescendants(poemKey(poem.id), versions)]),
 );
+const collectionCards = collections
+  .map((collection) => {
+    const count = collectionPoems(collection, poems).length;
+    const size = Math.floor(collection.data.chapterSize ?? 0);
+    const chapters = size > 0 ? Math.ceil(count / size) : 0;
+    return { collection, count, chapters };
+  })
+  .filter((card) => card.count > 0);
+const standalonePoems = poems.filter((poem) => !collectionOfPoem(poem.id, collections));
 ---
 
 <BaseLayout title="Poems | Prabin Panta" description="Selected poems by Prabin Panta.">
   <div class="page">
     <h1>Poems</h1>
     <p class="lede">
-      Selected poems, newest first. One scribble for each poem: it grows a branch
-      and a dot for every published version, so this page fills up as the poems are
-      forked. All fifty poems of the collection{' '}
-      <a href="/graveyard/">Graveyard of Words</a> are here too, in book order
-      on its own page.
+      Books and series sit in their own collections. Poems outside a collection
+      are listed below, newest first. One scribble for each poem: it grows a
+      branch and a dot for every published version, so this page fills up as the
+      poems are forked.
     </p>
 
     <ScribbleDivider />
 
     {
-      poems.length > 0 ? (
-        <ul class="poem-rows">
-          {poems.map((poem) => {
-            const branches = branchCounts.get(poem.id) ?? 0;
-            return (
+      collectionCards.length > 0 ? (
+        <section id="collections" class="collections" aria-labelledby="collections-title">
+          <h2 id="collections-title">Collections</h2>
+          <ul class="collection-list">
+            {collectionCards.map(({ collection, count, chapters }) => (
               <li>
-                <a class="poem-row" href={`/poems/${poem.id}/`}>
-                  <span class="scribble-cell">
-                    <Scribble seed={poem.id} branches={branches} />
-                  </span>
-                  <span class="row-main">
-                    {
-                      poem.data.date ? (
-                        <span class="row-date mono">
-                          <time datetime={poem.data.date.toISOString().slice(0, 10)}>
-                            {formatDate(poem.data.date)}
-                          </time>
-                        </span>
-                      ) : null
-                    }
-                    <span class="row-label serif">{poemLabel(poem)}</span>
-                    {poem.data.title?.trim() ? (
-                      <span class="row-first-line">{poemFirstLine(poem.data.body)}</span>
+                <a class="collection-card" href={`/collections/${collection.id}/`}>
+                  <span class="collection-main">
+                    <span class="collection-title serif">{collection.data.title}</span>
+                    {collection.data.description ? (
+                      <span class="collection-desc">{collection.data.description}</span>
                     ) : null}
                   </span>
-                  <span class="row-count">
-                    {branches > 0
-                      ? `${branches} ${branches === 1 ? 'version' : 'versions'}`
-                      : 'Single line'}
+                  <span class="collection-count">
+                    {count} {count === 1 ? 'poem' : 'poems'}
+                    {chapters > 0
+                      ? ` in ${chapters} ${chapters === 1 ? 'chapter' : 'chapters'}`
+                      : ''}
                   </span>
                 </a>
               </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p class="empty">No poems published yet. Check back soon.</p>
-      )
+            ))}
+          </ul>
+        </section>
+      ) : null
     }
+
+    <section class="standalone" aria-labelledby="standalone-title">
+      <h2 id="standalone-title">Poems outside collections</h2>
+      {
+        standalonePoems.length > 0 ? (
+          <ul class="poem-rows">
+            {standalonePoems.map((poem) => {
+              const branches = branchCounts.get(poem.id) ?? 0;
+              return (
+                <li>
+                  <a class="poem-row" href={`/poems/${poem.id}/`}>
+                    <span class="scribble-cell">
+                      <Scribble seed={poem.id} branches={branches} />
+                    </span>
+                    <span class="row-main">
+                      {
+                        poem.data.date ? (
+                          <span class="row-date mono">
+                            <time datetime={poem.data.date.toISOString().slice(0, 10)}>
+                              {formatDate(poem.data.date)}
+                            </time>
+                          </span>
+                        ) : null
+                      }
+                      <span class="row-label serif">{poemLabel(poem)}</span>
+                      {poem.data.title?.trim() ? (
+                        <span class="row-first-line">{poemFirstLine(poem.data.body)}</span>
+                      ) : null}
+                    </span>
+                    <span class="row-count">
+                      {branches > 0
+                        ? `${branches} ${branches === 1 ? 'version' : 'versions'}`
+                        : 'Single line'}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p class="empty">Every published poem is inside a collection right now.</p>
+        )
+      }
+    </section>
   </div>
 
   <style>
@@ -92,6 +135,79 @@ const branchCounts = new Map(
       font-size: 1.1rem;
       max-width: 42rem;
       text-wrap: pretty;
+    }
+
+    h2 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+    }
+
+    .collections {
+      margin-bottom: 2.75rem;
+    }
+
+    .collection-list {
+      display: grid;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .collection-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1.5rem;
+      min-height: 2.75rem;
+      padding: 1.15rem 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      text-decoration: none;
+      min-width: 0;
+      transition: border-color 160ms ease;
+    }
+
+    .collection-card:hover {
+      border-color: var(--muted);
+    }
+
+    .collection-card:hover .collection-title {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    .collection-main {
+      min-width: 0;
+    }
+
+    .collection-title {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 600;
+      line-height: 1.3;
+      overflow-wrap: break-word;
+    }
+
+    .collection-desc {
+      display: block;
+      margin-top: 0.3rem;
+      color: var(--muted);
+      font-size: 0.96rem;
+      text-wrap: pretty;
+    }
+
+    .collection-count {
+      color: var(--muted);
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .standalone {
+      margin-top: 0.5rem;
     }
 
     .poem-rows {
@@ -169,6 +285,10 @@ const branchCounts = new Map(
     @media (min-width: 48rem) {
       .page {
         padding-inline: 2rem;
+      }
+
+      .collection-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .poem-row {

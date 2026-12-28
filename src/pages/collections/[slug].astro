@@ -1,0 +1,232 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ScribbleDivider from '../../components/ScribbleDivider.astro';
+import {
+  getPublishedCollections,
+  getPublishedPoems,
+  collectionPoems,
+  poemLabel,
+  type Poem,
+  type PoemCollection,
+} from '../../lib/content';
+import site from '../../data/site.json';
+
+export async function getStaticPaths() {
+  const collections = await getPublishedCollections();
+  const poems = await getPublishedPoems();
+  return collections.map((collection) => {
+    const items = collectionPoems(collection, poems);
+    const size = Math.max(1, Math.floor(collection.data.chapterSize ?? 0));
+    const chapters: { label: string; poems: Poem[] }[] = [];
+    if (collection.data.chapterSize && collection.data.chapterSize > 0) {
+      for (let i = 0; i < items.length; i += size) {
+        chapters.push({
+          label: `0.${String(chapters.length + 1).padStart(2, '0')}`,
+          poems: items.slice(i, i + size),
+        });
+      }
+    } else if (items.length > 0) {
+      chapters.push({ label: '', poems: items });
+    }
+    return {
+      params: { slug: collection.id },
+      props: {
+        collection,
+        items,
+        chapters,
+        others: collections.filter((other) => other.id !== collection.id),
+      },
+    };
+  });
+}
+
+interface Props {
+  collection: PoemCollection;
+  items: Poem[];
+  chapters: { label: string; poems: Poem[] }[];
+  others: PoemCollection[];
+}
+
+const { collection, items, chapters, others } = Astro.props;
+const title = collection.data.title;
+const rssUrl = `/collections/${collection.id}/rss.xml`;
+const description = collection.data.description?.trim() || `${title}: a collection of poems by Prabin Panta.`;
+const introParagraphs = (collection.data.intro ?? '')
+  .split(/\n\s*\n/)
+  .map((part) => part.trim())
+  .filter(Boolean);
+const pdf = collection.data.pdf?.trim();
+const epub = collection.data.epub?.trim();
+const patreonUrl = site.patreonUrl?.trim();
+const hasDownload = Boolean(pdf || epub);
+---
+
+<BaseLayout
+  title={`${title} | Prabin Panta`}
+  description={description}
+  rssHref={rssUrl}
+  rssTitle={`${title} | Prabin Panta`}
+>
+  <div class="page">
+    <p class="back-link"><a href="/poems#collections">All poems and collections</a></p>
+    <h1>{title}</h1>
+    {description ? <p class="lede">{description}</p> : null}
+
+    {
+      introParagraphs.map((paragraph) => (
+        <p class="section-text">{paragraph}</p>
+      ))
+    }
+
+    {
+      hasDownload ? (
+        <p class="section-text">
+          Prefer one file?{' '}
+          {pdf ? (
+            <a href={pdf}>Download the whole collection as a PDF</a>
+          ) : null}
+          {pdf && epub ? ' or ' : null}
+          {epub ? (
+            <a href={epub}>an EPUB for your ereader</a>
+          ) : null}
+          {', typeset as a small book. '}
+          The files are free, always, under CC BY-SA 4.0. If the poems are
+          worth something to you, support keeps them free for everyone else.
+          {patreonUrl ? (
+            <>
+              {' '}<a href={patreonUrl} target="_blank" rel="noopener noreferrer">Support on Patreon</a>
+            </>
+          ) : null}
+        </p>
+      ) : null
+    }
+
+    <ScribbleDivider />
+
+    {
+      items.length === 0 ? (
+        <p class="empty">No poems are in this collection yet.</p>
+      ) : (
+        chapters.map((chapter) => (
+          <section aria-label={chapter.label ? `Chapter ${chapter.label}` : title}>
+            {chapter.label ? <h2 class="chapter-label mono">{chapter.label}</h2> : null}
+            <ol class="toc" start={items.indexOf(chapter.poems[0]) + 1}>
+              {chapter.poems.map((poem) => (
+                <li>
+                  <a class="serif" href={`/poems/${poem.id}/`}>{poemLabel(poem)}</a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      )
+    }
+
+    {
+      others.length > 0 ? (
+        <nav class="switcher" aria-labelledby="other-collections-title">
+          <h2 id="other-collections-title" class="switcher-title">Other collections</h2>
+          <ul class="switcher-list">
+            {others.map((other) => (
+              <li>
+                <a href={`/collections/${other.id}/`}>{other.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null
+    }
+
+    <p class="feed-link">
+      <a href={rssUrl}>RSS feed for this collection</a>
+    </p>
+  </div>
+
+  <style>
+    .page {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+      min-width: 0;
+    }
+
+    .back-link {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+    }
+
+    .lede {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+      font-size: 1.15rem;
+      text-wrap: pretty;
+    }
+
+    .section-text {
+      max-width: 42rem;
+      margin-top: 1.25rem;
+      text-wrap: pretty;
+    }
+
+    .chapter-label {
+      margin-top: 2.5rem;
+      font-size: 0.95rem;
+      opacity: 0.75;
+    }
+
+    .toc {
+      margin: 0.75rem 0 0;
+      padding-left: 1.5rem;
+      max-width: 42rem;
+    }
+
+    .toc li {
+      margin-top: 0.55rem;
+      font-size: 1.15rem;
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    .switcher {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .switcher-title {
+      margin: 0 0 0.5rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 400;
+    }
+
+    .switcher-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .switcher-list a,
+    .feed-link a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      font-weight: 500;
+    }
+
+    .feed-link {
+      margin: 0.5rem 0 0;
+    }
+  </style>
+</BaseLayout>

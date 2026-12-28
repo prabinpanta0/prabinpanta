@@ -19,10 +19,6 @@ const poems = defineCollection({
     body: z.string(),
     date: optionalDate,
     draft: z.boolean().default(false),
-    // Optional book/collection slug this poem belongs to, in reading
-    // order (for example `graveyard-of-words`). Listed on the
-    // collection page in file order; the poems index stays newest-first.
-    collection: z.string().optional(),
     // Optional picture made for this poem, credited where it appears.
     image: z.string().optional(),
     imageAlt: z.string().optional(),
@@ -31,6 +27,23 @@ const poems = defineCollection({
     artTitle: z.string().optional(),
     artCreator: z.string().optional(),
     artLicence: z.string().optional(),
+  }),
+});
+
+// Collections (books or series) group existing poems in reading order.
+// The owner picks poems in Pages CMS with a reference field; each
+// collection gets its own page and a section in the poems index.
+const poemCollections = defineCollection({
+  loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/collections' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    intro: z.string().optional(),
+    poems: z.array(z.string()).default([]),
+    chapterSize: z.number().optional(),
+    pdf: z.string().optional(),
+    epub: z.string().optional(),
+    draft: z.boolean().default(false),
   }),
 });
 
@@ -118,4 +131,4 @@ const creators = defineCollection({
   }),
 });
 
-export const collections = { poems, versions, projects, experience, education, creators };
+export const collections = { poems, poemCollections, versions, projects, experience, education, creators };

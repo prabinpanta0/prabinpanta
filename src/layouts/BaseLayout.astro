@@ -8,7 +8,7 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/global.css';
 import site from '../data/site.json';
-import { getSocialLinks } from '../lib/content';
+import { getPublishedCollections, getSocialLinks } from '../lib/content';
 import Sun from '@lucide/astro/icons/sun';
 import Moon from '@lucide/astro/icons/moon';
 
@@ -17,9 +17,12 @@ interface Props {
   description: string;
   noindex?: boolean;
   ogType?: 'website' | 'article';
+  // Optional extra RSS feed for a section (e.g. one collection).
+  rssHref?: string;
+  rssTitle?: string;
 }
 
-const { title, description, noindex = false, ogType = 'website' } = Astro.props;
+const { title, description, noindex = false, ogType = 'website', rssHref, rssTitle } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/preview.png', Astro.site);
 const metaDescription =
@@ -52,6 +55,7 @@ const structuredData = {
 };
 const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(new Date());
 const patreonUrl = site.patreonUrl?.trim();
+const footerCollections = await getPublishedCollections();
 ---
 
 <!doctype html>
@@ -82,6 +86,16 @@ const patreonUrl = site.patreonUrl?.trim();
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Prabin Panta : Poems" href="/rss.xml" />
+    {
+      rssHref ? (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={rssTitle ?? 'RSS feed'}
+          href={rssHref}
+        />
+      ) : null
+    }
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Prabin Panta" />
@@ -147,7 +161,11 @@ const patreonUrl = site.patreonUrl?.trim();
         <ul class="nav-list">
           <li><a href="/">Home</a></li>
           <li><a href="/poems">Poems</a></li>
-          <li><a href="/graveyard">Graveyard of Words</a></li>
+          {
+            footerCollections.map((collection) => (
+              <li><a href={`/collections/${collection.id}/`}>{collection.data.title}</a></li>
+            ))
+          }
           <li><a href="/work">Work</a></li>
           <li><a href="/about">About</a></li>
           <li><a href="/support">Support</a></li>
