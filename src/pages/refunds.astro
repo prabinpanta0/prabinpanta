@@ -8,38 +8,23 @@ const email = site.email?.trim();
 
 <BaseLayout
   title="Refunds | Prabin Panta"
-  description="Refund policy for collection bundles, Patreon memberships, and commissions on this site."
+  description="Refund policy for Patreon memberships and commissions on this site."
 >
   <div class="page">
     <h1>Refunds</h1>
 
     <div class="intro-block">
       <p>
-        Nothing on this site sits behind a payment. Every poem and every
-        collection is free to read and reuse under CC BY-SA 4.0, so a purchase
-        is a way to support the work and keep a copy in one file.
+        Nothing on this site sits behind a payment. Every poem and book
+        download here is free to read and reuse under CC BY-SA 4.0, so
+        support is a way to keep the work free for everyone else. If a
+        download ever arrives corrupted, email{' '}
+        {email ? <a href={`mailto:${email}`}>{email}</a> : 'the address on the Support page'}{' '}
+        and a working copy will be sent.
       </p>
     </div>
 
     <ScribbleDivider />
-
-    <section aria-labelledby="bundles-title">
-      <h2 id="bundles-title">Collection bundles</h2>
-      <p class="section-text">
-        A collection can be bought as a one-time PDF and EPUB bundle through
-        Patreon Shop. The same text is also free on its collection page under{' '}
-        <a href="/poems#collections">Poems and collections</a>.
-      </p>
-      <p class="section-text">
-        If a file does not download or arrives corrupted, email{' '}
-        {email ? <a href={`mailto:${email}`}>{email}</a> : 'the address on the Support page'}{' '}
-        within 14 days of purchase. You will get a working copy, or a refund
-        through the platform where you bought it if that platform allows one.
-        Because delivery is instant and the text is also free here,
-        change-of-mind refunds on downloaded files are decided case by case.
-        Asking politely costs nothing.
-      </p>
-    </section>
 
     <section aria-labelledby="patreon-title">
       <h2 id="patreon-title">Patreon memberships</h2>
@@ -72,7 +57,7 @@ const email = site.email?.trim();
 
     h1 {
       margin: 0;
-      font-size: clamp(2.4rem, 7vw, 3.8rem);
+      font-size: var(--fs-h1);
     }
 
     .intro-block {
@@ -93,7 +78,7 @@ const email = site.email?.trim();
 
     section h2 {
       margin: 0 0 1rem;
-      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      font-size: var(--fs-h2);
     }
 
     .section-text {

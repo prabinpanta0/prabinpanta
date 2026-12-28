@@ -37,11 +37,36 @@ In Pages CMS, go to **Poems** and choose **New**:
   Lists sort by poem date when set, otherwise by the date the poem
   was added here. File names are generated for you; you never need
   to think about them.
+- **Collection**: optional. Pick the one collection this poem belongs
+  to, or leave it empty for a standalone poem. A poem can only be in
+  one collection, so it can never appear in two books at once. Inside
+  a collection, poems read in file order (the numbered prefixes in
+  their file names), and the poem gets a short address like
+  `/collections/graveyard-of-words/my-monster/`. Standalone poems
+  keep `/poems/<file-name>/`.
 - **Draft**: on hides the poem. Off publishes it.
 
 Save. Pages CMS commits to GitHub, Cloudflare rebuilds, and the poem
 appears with its CC BY-SA 4.0 licence link. Hover or focus the licence
 on any poem page to read what it allows.
+
+## Collections and book downloads
+
+A collection is a book or series: title, description, introduction,
+and an optional poems-per-chapter number. Poems join it from their own
+form (the **Collection** field above), so the collection form never
+maintains a separate poem list that could disagree with the poems.
+
+The PDF and EPUB downloads on a collection page are generated
+automatically at build time from the current poems. There is nothing
+to upload or paste into the CMS for them, and they can never drift
+from the poems on the site. They live at
+`/downloads/<collection>.pdf` and `/downloads/<collection>.epub`.
+
+Lists are not paginated: the poems index, collection contents, and
+Work page each show everything on one page, which keeps reading and
+finding a poem simple at this scale. If a list ever grows past a few
+hundred entries, revisit this then.
 
 ## Make it yours (for readers)
 

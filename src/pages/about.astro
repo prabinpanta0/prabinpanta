@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ScribbleDivider from '../components/ScribbleDivider.astro';
 import GitBranch from '@lucide/astro/icons/git-branch';
 import Landmark from '@lucide/astro/icons/landmark';
 import Camera from '@lucide/astro/icons/camera';
@@ -13,102 +12,163 @@ import {
   getPublishedEducation,
   getSocialLinks,
 } from '../lib/content';
+import ContributorAvatar from '../components/ContributorAvatar.astro';
 import site from '../data/site.json';
 
+// Portfolio layout: a narrow sticky summary column (identity and
+// facts at a glance only, short enough to stay put while the main
+// column scrolls) beside the record (identity, experience,
+// education, links). Wide screens read it like a CV page; small
+// screens stack summary first.
+// Copy stays generic on purpose: no single collection or project is
+// singled out here.
 const experience = await getPublishedExperience();
 const education = await getPublishedEducation();
 const socialLinks = getSocialLinks();
 const bioParagraphs = site.bio.split('\n\n').filter((paragraph) => paragraph.trim().length > 0);
 const languages = site.languages ?? [];
+const latestRole = experience[0];
 ---
 
-<BaseLayout title="About : Prabin Panta" description={site.bioIntro}>
-  <div class="page">
-    <h1>About</h1>
+<BaseLayout
+  title="Prabin Panta (Nefas Dei) | Portfolio"
+  description={`${site.bioIntro} Poems as Nefas Dei, software as Prabin Panta.`}
+>
+  <div class="page layout">
+    <aside class="summary">
+      <header>
+        <span class="summary-avatar">
+          <ContributorAvatar seed="Prabin Panta" label="Prabin Panta" variant="bauhaus" />
+        </span>
+        <h1>Prabin Panta</h1>
+        <p class="aka">also known as <span translate="no">Nefas Dei</span></p>
+        <p class="tagline">{site.bioIntro}</p>
+      </header>
 
-    <div class="intro-block">
-      {bioParagraphs.map((paragraph) => <p>{paragraph}</p>)}
-      {
-        languages.length > 0 ? (
-          <p class="facts">
-            <span class="fact-label">Languages</span>{' '}
-            <span>{languages.join(', ')}</span>
+      <dl class="at-a-glance">
+        <div>
+          <dt>Poet</dt>
+          <dd><span translate="no">Nefas Dei</span></dd>
+        </div>
+        <div>
+          <dt>Engineer</dt>
+          <dd>
+            {latestRole ? `${latestRole.data.role} at ${latestRole.data.organization}` : 'Software engineer'}
+          </dd>
+        </div>
+        {
+          languages.length > 0 ? (
+            <div>
+              <dt>Languages</dt>
+              <dd>{languages.join(', ')}</dd>
+            </div>
+          ) : null
+        }
+      </dl>
+
+    </aside>
+
+    <div class="main-col">
+      <section aria-labelledby="identity-title">
+        <h2 id="identity-title" class="first">Two names, one person</h2>
+        <div class="identity-block identity-poet">
+          <h3><span translate="no">Nefas Dei</span>: the poems</h3>
+          <p>
+            The poetry on this site is published under the pen name{' '}
+            <span translate="no">Nefas Dei</span>, free to read, fork, and reuse
+            under CC&nbsp;BY-SA&nbsp;4.0 with credit to every earlier author.{' '}
+            <a href="/poems">Read the poems</a>
           </p>
-        ) : null
-      }
-    </div>
+        </div>
+        <div class="identity-block identity-work">
+          <h3>Prabin Panta: the software</h3>
+          <p>
+            By day this is the engineering name: computer systems engineering,
+            Linux networking, Rust, and open-source software under{' '}
+            <span translate="no">Nefas-Dei</span> on GitHub.{' '}
+            <a href="/work">See the work</a>
+          </p>
+        </div>
+        <div class="bio">
+          {bioParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      </section>
 
-    <ScribbleDivider />
+      <section aria-labelledby="experience-title">
+        <h2 id="experience-title">Experience</h2>
+        {
+          experience.length > 0 ? (
+            <ul class="entry-list">
+              {experience.map((entry) => (
+                <li class="entry">
+                  <div class="entry-head">
+                    <h3>{entry.data.role}</h3>
+                    {entry.data.period ? <p class="entry-period mono">{entry.data.period}</p> : null}
+                  </div>
+                  <p class="entry-org">{entry.data.organization}</p>
+                  {entry.data.description ? <p class="entry-desc">{entry.data.description}</p> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="empty">No experience published yet.</p>
+          )
+        }
+      </section>
 
-    <section aria-labelledby="experience-title">
-      <h2 id="experience-title">Experience</h2>
-      {
-        experience.length > 0 ? (
-          <ul class="entry-list">
-            {experience.map((entry) => (
-              <li class="entry">
-                <h3>{entry.data.role}</h3>
-                <p class="entry-org">{entry.data.organization}</p>
-                {entry.data.period ? <p class="entry-period mono">{entry.data.period}</p> : null}
-                {entry.data.description ? <p class="entry-desc">{entry.data.description}</p> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="empty">No experience published yet.</p>
-        )
-      }
-    </section>
-
-    <ScribbleDivider />
-
-    <section aria-labelledby="education-title">
-      <h2 id="education-title">Education</h2>
-      {
-        education.length > 0 ? (
-          <ul class="entry-list">
-            {education.map((entry) => (
-              <li class="entry">
-                <h3>{entry.data.qualification}</h3>
-                <p class="entry-org">{entry.data.institution}</p>
-                {entry.data.period ? <p class="entry-period mono">{entry.data.period}</p> : null}
-                {entry.data.description ? <p class="entry-desc">{entry.data.description}</p> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="empty">No education published yet.</p>
-        )
-      }
-    </section>
-
-    <ScribbleDivider />
+      <section aria-labelledby="education-title">
+        <h2 id="education-title">Education</h2>
+        {
+          education.length > 0 ? (
+            <ul class="entry-list">
+              {education.map((entry) => (
+                <li class="entry">
+                  <div class="entry-head">
+                    <h3>{entry.data.qualification}</h3>
+                    {entry.data.period ? <p class="entry-period mono">{entry.data.period}</p> : null}
+                  </div>
+                  <p class="entry-org">{entry.data.institution}</p>
+                  {entry.data.description ? <p class="entry-desc">{entry.data.description}</p> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="empty">No education published yet.</p>
+          )
+        }
+      </section>
 
     <section aria-labelledby="elsewhere-title">
       <h2 id="elsewhere-title">Elsewhere</h2>
+      <p class="fine-note">
+      The <span translate="no">nefas_dei</span> handles are the poetry side;{' '}
+      <span translate="no">prabinpanta0</span> is the engineering side.
+      </p>
       {
-        socialLinks.length > 0 ? (
-          <ul class="link-list">
-            {socialLinks.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  <span class="link-icon" aria-hidden="true">
-                    {link.icon === 'github' ? <GitBranch size={18} /> : link.icon === 'org' ? <Landmark size={18} /> : link.icon === 'instagram' ? <Camera size={18} /> : link.icon === 'facebook' ? <Users size={18} /> : link.icon === 'threads' ? <AtSign size={18} /> : link.icon === 'patreon' ? <Heart size={18} /> : <Mail size={18} />}
-                  </span>
-                  <span class="link-label">{link.label}</span>{' '}
-                  <span class="link-handle">{link.handle}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="empty">No links published yet.</p>
-        )
+      socialLinks.length > 0 ? (
+        <ul class="link-list">
+          {socialLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                <span class="link-icon" aria-hidden="true">
+                  {link.icon === 'github' ? <GitBranch size={17} /> : link.icon === 'org' ? <Landmark size={17} /> : link.icon === 'instagram' ? <Camera size={17} /> : link.icon === 'facebook' ? <Users size={17} /> : link.icon === 'threads' ? <AtSign size={17} /> : link.icon === 'patreon' ? <Heart size={17} /> : <Mail size={17} />}
+                </span>
+                <span class="link-label">{link.label}</span>
+                <span class="link-handle">{link.handle}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">No links published yet.</p>
+      )
       }
     </section>
+
+    </div>
   </div>
 
   <style>
@@ -119,91 +179,101 @@ const languages = site.languages ?? [];
       min-width: 0;
     }
 
-    h1 {
+    .layout {
+      display: grid;
+      gap: 3rem;
+    }
+
+    .summary {
+      min-width: 0;
+    }
+
+    .summary-avatar {
+      display: block;
+      width: 3.25rem;
+      min-width: 0;
+      margin-bottom: 0.8rem;
+    }
+
+    .summary h1 {
       margin: 0;
-      font-size: clamp(2.4rem, 7vw, 3.8rem);
+      font-size: var(--fs-h1);
     }
 
-    .intro-block {
-      max-width: 42rem;
-      margin-top: 1.5rem;
-      font-size: 1.1rem;
+    .aka {
+      margin: 0.5rem 0 0;
+      color: var(--muted);
+      font-family: 'Literata', Georgia, serif;
+      font-style: italic;
+      font-size: 1.2rem;
     }
 
-    .intro-block p {
-      margin: 0 0 1rem;
+    .tagline {
+      margin: 0.9rem 0 0;
+      max-width: 24rem;
+      font-size: 1rem;
+      line-height: 1.55;
       text-wrap: pretty;
     }
 
-    .facts {
-      color: var(--muted);
-      font-size: 0.98rem;
+    .at-a-glance {
+      display: grid;
+      gap: 0.55rem;
+      margin: 1.25rem 0 0;
+      padding: 0.9rem 0 0;
+      border-top: 1px solid var(--line);
+      max-width: 24rem;
     }
 
-    .fact-label {
+    .at-a-glance > div {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      gap: 0.25rem 1rem;
+    }
+
+    .at-a-glance dt {
       font-weight: 600;
-      color: var(--fg);
-    }
-
-    section {
-      margin: 0 0 3rem;
-      min-width: 0;
-    }
-
-    section h2 {
-      margin: 0 0 1.25rem;
-      font-size: clamp(1.7rem, 4vw, 2.3rem);
-    }
-
-    .entry-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .entry {
-      max-width: 42rem;
-      margin-bottom: 1.6rem;
-      min-width: 0;
-    }
-
-    .entry h3 {
-      margin: 0 0 0.4rem;
-      font-size: 1.45rem;
-      overflow-wrap: break-word;
-    }
-
-    .entry-org {
-      margin: 0;
-      font-weight: 500;
-    }
-
-    .entry-period {
-      margin: 0.25rem 0 0;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: var(--fs-small);
     }
 
-    .entry-desc {
-      margin: 0.8rem 0 0;
+    .at-a-glance dd {
+      margin: 0;
+      font-size: var(--fs-small);
+    }
+
+    .summary section {
+      margin-top: 2.25rem;
+      max-width: 30rem;
+    }
+
+    .summary h2 {
+      margin: 0 0 0.6rem;
+      font-size: var(--fs-h3);
+    }
+
+    .fine-note {
+      margin: 0 0 0.8rem;
       color: var(--muted);
+      font-size: var(--fs-small);
       text-wrap: pretty;
+      max-width: 38rem;
     }
 
     .link-list {
       margin: 0;
       padding: 0;
       list-style: none;
-      max-width: 42rem;
+      border-top: 1px solid var(--line);
     }
 
     .link-list a {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.15rem 0.9rem;
       align-items: center;
+      gap: 0.15rem 0.8rem;
       min-height: 2.75rem;
-      padding: 0.6rem 0;
+      padding: 0.45rem 0;
       text-decoration: none;
       min-width: 0;
     }
@@ -222,11 +292,113 @@ const languages = site.languages ?? [];
 
     .link-label {
       font-weight: 600;
+      font-size: var(--fs-small);
     }
 
     .link-handle {
       color: var(--muted);
+      font-size: var(--fs-small);
       overflow-wrap: anywhere;
+    }
+
+    .main-col {
+      min-width: 0;
+    }
+
+    .main-col section {
+      margin-bottom: 3rem;
+      min-width: 0;
+    }
+
+    .main-col h2 {
+      margin: 0 0 1.25rem;
+      font-size: var(--fs-h2);
+    }
+
+    .main-col h2.first {
+      margin-top: 0;
+    }
+
+    .identity-block {
+      padding-top: 0.9rem;
+      border-top: 3px solid var(--line);
+      margin-bottom: 1.5rem;
+      max-width: 38rem;
+    }
+
+    .identity-poet {
+      border-top-color: var(--words);
+    }
+
+    .identity-work {
+      border-top-color: var(--systems);
+    }
+
+    .identity-block h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.15rem;
+    }
+
+    .identity-block p {
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .bio {
+      max-width: 38rem;
+      margin-top: 1.75rem;
+    }
+
+    .bio p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .entry-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .entry {
+      padding: 1.1rem 0;
+      border-top: 1px solid var(--line);
+      min-width: 0;
+      max-width: 42rem;
+    }
+
+    .entry-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.2rem 1.25rem;
+    }
+
+    .entry h3 {
+      margin: 0;
+      font-size: var(--fs-h3);
+      overflow-wrap: break-word;
+    }
+
+    .entry-period {
+      margin: 0;
+      color: var(--muted);
+      font-size: var(--fs-meta);
+      white-space: nowrap;
+    }
+
+    .entry-org {
+      margin: 0.3rem 0 0;
+      font-weight: 500;
+    }
+
+    .entry-desc {
+      margin: 0.6rem 0 0;
+      color: var(--muted);
+      font-size: var(--fs-small);
+      text-wrap: pretty;
     }
 
     .empty {
@@ -236,6 +408,19 @@ const languages = site.languages ?? [];
     @media (min-width: 48rem) {
       .page {
         padding-inline: 2rem;
+      }
+    }
+
+    @media (min-width: 60rem) {
+      .layout {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        gap: 3.5rem;
+      }
+
+      .summary {
+        position: sticky;
+        top: 1.5rem;
+        align-self: start;
       }
     }
   </style>

@@ -189,9 +189,7 @@
       ></textarea>
     {/if}
 
-    <svg class="edit-underline" viewBox="0 0 800 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path d="M0 7 C60 3 120 11 180 6 C240 2 300 10 360 6 C420 3 480 11 540 6 C600 2 660 10 720 6 C750 4 775 7 800 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-    </svg>
+    <div class="edit-underline" aria-hidden="true"></div>
 
     <div class="edit-fields">
       <div class="field">
@@ -379,15 +377,15 @@
   .edit-underline {
     display: block;
     width: 100%;
-    height: 0.8rem;
+    height: 0;
     margin-top: 0.6rem;
-    color: var(--words);
+    border-top: 2px solid var(--words);
     opacity: 0.55;
-    transition: opacity 160ms ease, color 160ms ease;
+    transition: opacity 160ms ease, border-color 160ms ease;
   }
 
   .reader-editor:focus-within .edit-underline {
-    color: var(--fg);
+    border-top-color: var(--fg);
     opacity: 1;
   }
 

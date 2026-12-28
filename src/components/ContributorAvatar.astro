@@ -6,10 +6,13 @@ interface Props {
   label: string;
   // Explicit initials for the no-JS fallback. Pass "?" for placeholders.
   initials?: string;
+  // playful-avatars variant: people use bauhaus; poems use sunset,
+  // collections marble, versions pixel, projects beam.
+  variant?: string;
   class?: string;
 }
 
-const { seed, label, initials, class: className = '' } = Astro.props;
+const { seed, label, initials, variant = 'bauhaus', class: className = '' } = Astro.props;
 const isPlaceholder = initials === '?';
 const fallbackInitials =
   initials ??
@@ -30,7 +33,7 @@ const fallbackInitials =
     <playful-avatar
       class:list={['playful-avatar', className]}
       name={seed}
-      variant="bauhaus"
+      variant={variant}
       colors="151B1B,E9E8DF,D47B60,8EA9A2,C7A56C"
       role="img"
       aria-label={label}

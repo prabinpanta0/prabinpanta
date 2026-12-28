@@ -123,6 +123,113 @@ requirements record. Follow it before making design or code choices.
   JSON-LD WebSite plus Person graph with `sameAs` social links.
   IndexNow is set up: the public key file lives at the site root and
   a GitHub Action submits the live sitemap URLs on every push to main.
+- Stage 8 layout/intent pass per Prabin: homepage is one narrow
+  column (Words preview, then Work, then a single About line; the
+  hero carries the identity and the newest poem shows a short
+  preview, not the whole poem or its tree); poem pages have exactly
+  one contextual prev/next nav (inside the collection, or
+  older/newer for standalone poems) plus one breadcrumb, and no
+  whole-collection download block; poems in a collection live at
+  `/collections/<collection>/<short-slug>/` with the old
+  `/poems/<id>/` addresses redirecting there (generated in
+  `astro.config.mjs` from each poem's `collection` field); each poem
+  now carries its single collection in Pages CMS (the collection
+  form no longer picks poems, so a poem can never be in two
+  collections), and collection PDF/EPUB downloads are generated at
+  build time (`src/lib/book.ts`) at `/downloads/<slug>.pdf|epub`
+  with no CMS uploads; the footer no longer injects collection links
+  on utility pages and Support/Refunds/guide copy no longer names a
+  single collection; the poems index uses plain rows instead of
+  cards (with a title filter once the list grows); About is a
+  portfolio page headed Prabin Panta / Nefas Dei with poem and
+  software identity cards. No pagination anywhere by design (see
+  README). Awaiting judgement.
+- Stage 9 correction per Prabin (supersedes the stage 8 homepage
+  shape): research-based system first (NN/g grouping: wide space
+  between groups, tight within; containers sparingly; one type
+  scale). Homepage hero is two columns again (identity beside a
+  denser route map with branch paths and endpoint markers); below
+  it, Words and Work are two separate colour-ruled lanes, each with
+  one featured item and its own short list (Recent poems / More
+  projects), so poems and projects never blend into one list while
+  scanning; no About block or line on the homepage. One type scale
+  in `global.css` tokens (`--fs-h1/h2/h3`, shared `.lede`) replaces
+  per-page clamp sizes everywhere, and filled `--surface` panels
+  were removed from content cards (About identity, Credits, Studio);
+  `--surface` remains only on controls and hover states.
+- Stage 10 reader/preview pass per Prabin: poem and version readers
+  use the shared page pattern and type scale (76rem container,
+  left-aligned shared measure, `--fs-h1` titles, `--fs-poem` body)
+  instead of a centred private column; every poem, collection, and
+  version gets an auto-generated 1200x630 social preview PNG at
+  build time (`src/lib/social.ts`, sharp declared as a dev
+  dependency) served at `<page>/og.png` and wired as
+  `og:image`/`twitter:image` with per-page alt text, while other
+  pages keep the site preview; poem and version pages also get a
+  dynamic favicon drawn from that poem's own scribble (branch dots
+  = version count), and the site favicon now adapts to light/dark
+  via `prefers-color-scheme`. Awaiting judgement.
+- Stage 11 polish per Prabin: hero route lines are wobblier
+  (15 spline points, larger sway) with varied scattered shapes
+  (triangles, crosses, squares, arcs, asterisks) added to the map
+  field, and the map no longer redraws to a new random seed after
+  mount (the visible jump/zoom feeling on page switches, together
+  with `scrollbar-gutter: stable` and removing the body colour
+  transition); About copy no longer names any single collection or
+  project, and the page is a two-column portfolio (sticky summary
+  with facts and links beside a scannable experience/education
+  record); poem scribble doodles are replaced by the shared Lucide
+  set (feather for poems everywhere including the favicon, book-open
+  for collections, fork icon with count chip on versioned poems);
+  all stage screenshots were deleted from the repo root; new reader
+  ideas added and browser-tested: arrow-key previous/next poem
+  navigation and a Copy link share button (with Copied feedback).
+  Awaiting judgement.
+- Stage 12 per Prabin: hero art is his ink-blob poet / tin-can
+  computer SVG (integrated into RouteMap with route-hover dimming,
+  reduced-motion safe, colours aligned to tokens; the `{ }` label
+  is escaped for Svelte); the page-switch pop was measured as
+  layout shift at ~40ms (webfont swap moving text/sections,
+  Poems CLS 0.033) and fixed with font preloads plus the stable
+  scrollbar gutter — re-measured at zero shifts on Home and Poems;
+  playful-avatars is now the entity icon system (sunset for poems,
+  marble for collections, pixel for versions, beam for projects,
+  bauhaus for people) replacing feather/book lucide marks, with a
+  seeded sunset favicon per poem; poems gain an Export image
+  portrait poster (preview dialog first, then PNG download,
+  generated at build time like the social previews); version diffs
+  are a git-style viewer (---/+++ header, +n/−n stats, dual line
+  numbers, green/red rows) with green highlights in the reading
+  view. Stage screenshots deleted again. Awaiting judgement.
+- Stage 13 per Prabin: never kill his running dev server (test
+  against it instead); About summary column narrowed (4fr) and
+  shortened (Elsewhere moved to the end of the main column) so the
+  sticky summary fits the viewport and stays put while column two
+  scrolls (measured 365x406px, sticks at top offset on scroll);
+  poster exports are doodle-free clean type in three fixed social
+  sizes (Post 1080x1350, Story/Reels/TikTok 1080x1920, Square
+  1080x1080, body auto-fits) with a format switcher in the preview
+  dialog; the preview dialog locks background scroll while open
+  (overflow hidden + overscroll containment, restored on close);
+  version pages now show the diff inline on the poem itself
+  (green added, red struck removed lines in reading order, +n/−n
+  chip in the credits) instead of a separate What changed section,
+  and gained the same Copy link and Export image actions as poem
+  pages. Awaiting judgement.
+- Stage 14 per Prabin: social previews redesigned to his
+  threads-and-shapes card (seeded wandering threads + scattered
+  shapes, accent bar, title plus the poem's first four lines,
+  italic footer) inside the existing build-time generator; site
+  preview image regenerated in the same style; old scribble line
+  art removed from tree guides, editor underline, and Credits
+  (doodle entries deleted, imageless artwork thumbs are now
+  playful avatars; Scribble component and per-poem doodle generator
+  deleted). The wobbly section dividers were restored byte-identical
+  after Prabin said he likes them — do not remove them again.
+- Stage 15 favicon per Prabin: site favicon is now his ink-blob
+  mark (metadata/C2PA block stripped, nothing provenance-related
+  remains in the file or generated previews), and poem/version
+  favicons are the same blob in a seeded route colour.
 - The Pages project is now Git-connected (source:
   `prabinpanta0/prabinpanta`, production branch `main`, build command
   `npm run build`, output `dist`), so pushes and Pages CMS commits

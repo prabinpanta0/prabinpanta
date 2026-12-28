@@ -5,6 +5,7 @@ import {
   collectionPoems,
   poemLabel,
   poemFirstLine,
+  poemHref,
   type Poem,
   type PoemCollection,
 } from '../../../lib/content';
@@ -14,15 +15,15 @@ export async function getStaticPaths() {
   const poems = await getPublishedPoems();
   return collections.map((collection) => ({
     params: { slug: collection.id },
-    props: { collection, items: collectionPoems(collection, poems) },
+    props: { collection, items: collectionPoems(collection, poems), collections },
   }));
 }
 
 export async function GET(context: {
   site?: URL;
-  props: { collection: PoemCollection; items: Poem[] };
+  props: { collection: PoemCollection; items: Poem[]; collections: PoemCollection[] };
 }) {
-  const { collection, items } = context.props;
+  const { collection, items, collections } = context.props;
   return rss({
     title: `${collection.data.title} | Prabin Panta`,
     description:
@@ -33,7 +34,7 @@ export async function GET(context: {
       title: poemLabel(poem),
       description: poemFirstLine(poem.data.body),
       ...(poem.data.date ? { pubDate: poem.data.date } : {}),
-      link: `/poems/${poem.id}/`,
+      link: poemHref(poem, collections),
     })),
     customData: '<language>en</language>',
   });

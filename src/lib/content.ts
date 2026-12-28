@@ -37,31 +37,127 @@ export async function getPublishedCollections(): Promise<PoemCollection[]> {
   return entries.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-// A collection poem entry may be a plain slug or a file path saved by
-// the Pages CMS reference field. Both reduce to the poem's id.
-function poemSlugFromRef(ref: string): string {
-  const trimmed = ref.trim();
+// A poem belongs to at most one collection. The poem's own
+// `collection` field (a single reference picked in Pages CMS) is the
+// source of truth, so a poem can never be picked into two collections
+// at once. Legacy collection files that still list poems in their
+// `poems` field are honoured as a fallback until they are cleaned up.
+function refSlug(ref: string | undefined): string {
+  const trimmed = (ref ?? '').trim();
   if (!trimmed) return '';
   const base = trimmed.split('/').pop() ?? trimmed;
   return base.replace(/\.(ya?ml)$/i, '');
 }
 
-// Poems of a collection in the order picked in Pages CMS. Entries that
-// no longer exist (deleted or draft poems) are skipped silently.
+function poemSlugFromRef(ref: string): string {
+  return refSlug(ref);
+}
+
+export function poemCollectionId(poem: Poem): string {
+  return refSlug(poem.data.collection);
+}
+
+// Poems of a collection in reading order. Poems carry their collection,
+// and file names carry the order (001-, 002-…), so sorting by id reads
+// correctly. Entries that no longer exist are skipped silently.
 export function collectionPoems(collection: PoemCollection, poems: Poem[]): Poem[] {
+  const own = poems
+    .filter((poem) => poemCollectionId(poem) === collection.id)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  if (own.length > 0) return own;
   const byId = new Map(poems.map((poem) => [poem.id, poem]));
-  return collection.data.poems
+  return (collection.data.poems ?? [])
     .map((ref) => byId.get(poemSlugFromRef(ref)))
     .filter((poem): poem is Poem => Boolean(poem));
 }
 
-// First collection that lists a poem, or null when it stands alone.
-export function collectionOfPoem(poemId: string, collections: PoemCollection[]): PoemCollection | null {
+// The one collection a poem belongs to, or null when it stands alone.
+export function collectionOfPoem(
+  poem: Poem | string,
+  collections: PoemCollection[],
+): PoemCollection | null {
+  if (typeof poem !== 'string') {
+    const cid = poemCollectionId(poem);
+    if (cid) return collections.find((c) => c.id === cid) ?? null;
+    return collectionOfPoem(poem.id, collections);
+  }
   return (
     collections.find((collection) =>
-      collection.data.poems.some((ref) => poemSlugFromRef(ref) === poemId),
+      (collection.data.poems ?? []).some((ref) => poemSlugFromRef(ref) === poem),
     ) ?? null
   );
+}
+
+// Short URL segment for a poem inside its collection: the date and
+// sequence-number prefixes in the file name are housekeeping, not
+// part of the address. Falls back to the full id.
+export function poemSegment(poemId: string): string {
+  const segment = poemId.replace(/^\d{4}-\d{2}-\d{2}-(?:\d{3}-)?/, '');
+  return segment || poemId;
+}
+
+// Canonical address for a poem. Inside a collection it lives under
+// the collection (/collections/<collection>/<poem>/); standalone
+// poems keep /poems/<id>/.
+export function poemHref(poem: Poem, collections: PoemCollection[]): string {
+  const collection = collectionOfPoem(poem, collections);
+  return collection
+    ? `/collections/${collection.id}/${poemSegment(poem.id)}/`
+    : `/poems/${poem.id}/`;
+}
+
+// The single, contextual neighbour pair for a poem page. A poem in a
+// collection navigates inside that collection (reading order); a
+// standalone poem navigates chronologically (newest-first list).
+// One pair only: pages never show collection and chronological
+// navigation at the same time.
+export interface PoemNav {
+  collection: PoemCollection | null;
+  prev: Poem | null;
+  next: Poem | null;
+}
+
+export function poemNav(poem: Poem, allPoems: Poem[], collections: PoemCollection[]): PoemNav {
+  const collection = collectionOfPoem(poem, collections);
+  if (collection) {
+    const items = collectionPoems(collection, allPoems);
+    const index = items.findIndex((item) => item.id === poem.id);
+    return {
+      collection,
+      prev: index > 0 ? items[index - 1] : null,
+      next: index >= 0 && index < items.length - 1 ? items[index + 1] : null,
+    };
+  }
+  const index = allPoems.findIndex((item) => item.id === poem.id);
+  return {
+    collection: null,
+    // allPoems is newest-first: "next" in a collection sense reads as
+    // the newer poem, "prev" as the older one. Labels are set by the
+    // page so standalone poems keep Older/Newer wording.
+    prev: index >= 0 && index < allPoems.length - 1 ? allPoems[index + 1] : null,
+    next: index > 0 ? allPoems[index - 1] : null,
+  };
+}
+
+export interface Chapter {
+  label: string;
+  poems: Poem[];
+}
+
+// Group a collection's poems into chapters of `chapterSize`, when the
+// collection sets one. Shared by the collection page and the book
+// downloads so they always agree.
+export function chaptersFor(collection: PoemCollection, items: Poem[]): Chapter[] {
+  const size = Math.floor(collection.data.chapterSize ?? 0);
+  if (size <= 0) return items.length > 0 ? [{ label: '', poems: items }] : [];
+  const chapters: Chapter[] = [];
+  for (let i = 0; i < items.length; i += size) {
+    chapters.push({
+      label: `0.${String(chapters.length + 1).padStart(2, '0')}`,
+      poems: items.slice(i, i + size),
+    });
+  }
+  return chapters;
 }
 
 // Published versions, oldest first (tree siblings read chronologically).

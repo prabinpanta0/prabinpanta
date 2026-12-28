@@ -35,14 +35,6 @@ const commissionMailto = email
       </p>
     </div>
 
-    <div class="intro-block">
-      <p>
-        New here? Start with <a href="/collections/graveyard-of-words/">Graveyard of Words</a>,
-        fifty poems in ten chapters. It was written as a book, no publisher
-        took it, so it is published here open instead.
-      </p>
-    </div>
-
     {
       patreonUrl ? (
         <section aria-labelledby="patreon-title">
@@ -100,9 +92,7 @@ const commissionMailto = email
           <strong>Your manuscript as a finished ebook.</strong>{' '}
           <span class="mono">{ebookPrice}</span> for one month. Send a
           poetry collection or short book as text, and get back a typeset
-          PDF and EPUB you can keep, share, or sell. Sample of the work:
-          the <a href="/collections/graveyard-of-words/">Graveyard of Words</a> downloads on
-          this site.
+          PDF and EPUB you can keep, share, or sell.
         </li>
       </ul>
       <p class="section-text">
@@ -154,7 +144,7 @@ const commissionMailto = email
 
     h1 {
       margin: 0;
-      font-size: clamp(2.4rem, 7vw, 3.8rem);
+      font-size: var(--fs-h1);
     }
 
     .intro-block {
@@ -175,7 +165,7 @@ const commissionMailto = email
 
     section h2 {
       margin: 0 0 1.25rem;
-      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      font-size: var(--fs-h2);
     }
 
     .section-text {

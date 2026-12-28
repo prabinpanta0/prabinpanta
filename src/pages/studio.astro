@@ -7,7 +7,7 @@ import LayoutDashboard from '@lucide/astro/icons/layout-dashboard';
 import ShieldCheck from '@lucide/astro/icons/shield-check';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Download from '@lucide/astro/icons/download';
-import { poemLabel, versionLabel } from '../lib/content';
+import { poemLabel, versionLabel, poemHref } from '../lib/content';
 import site from '../data/site.json';
 
 // Hidden owner page: not linked from navigation, excluded from the
@@ -48,7 +48,7 @@ const contentRows: ContentRow[] = [
     kind: 'Poem',
     label: poemLabel(entry),
     status: entry.data.draft ? 'Draft' : 'Published',
-    viewHref: entry.data.draft ? null : `/poems/${entry.id}/`,
+    viewHref: entry.data.draft ? null : poemHref(entry as never, poemCollections as never),
     filePath: `src/content/poems/${entry.id}.yml`,
   })),
   ...poemCollections.map((entry) => ({
@@ -347,16 +347,7 @@ const backupData = { poems, poemCollections, versions, projects, experience, edu
 
     h1 {
       margin: 0;
-      font-size: clamp(2.4rem, 7vw, 3.6rem);
-    }
-
-    .lede {
-      margin: 1rem 0 2.25rem;
-      max-width: 44rem;
-      color: var(--muted);
-      font-size: 1.08rem;
-      line-height: 1.65;
-      text-wrap: pretty;
+      font-size: var(--fs-h1);
     }
 
     .cards {
@@ -368,7 +359,6 @@ const backupData = { poems, poemCollections, versions, projects, experience, edu
       padding: 1.5rem;
       border: 1px solid var(--line);
       border-radius: 12px;
-      background: var(--surface);
       min-width: 0;
     }
 
@@ -465,7 +455,7 @@ const backupData = { poems, poemCollections, versions, projects, experience, edu
 
     .studio-section h2 {
       margin: 0 0 1.1rem;
-      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      font-size: var(--fs-h2);
     }
 
     .section-intro {
@@ -540,7 +530,6 @@ const backupData = { poems, poemCollections, versions, projects, experience, edu
       padding: 1.25rem 1.35rem;
       border: 1px solid var(--line);
       border-radius: 10px;
-      background: var(--surface);
       min-width: 0;
     }
 

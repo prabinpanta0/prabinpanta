@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RouteMap from '../components/RouteMap.svelte';
-import Scribble from '../components/Scribble.astro';
 import ScribbleDivider from '../components/ScribbleDivider.astro';
-import VersionTree from '../components/VersionTree.astro';
+import ContributorAvatar from '../components/ContributorAvatar.astro';
 import GitFork from '@lucide/astro/icons/git-fork';
 import GitBranch from '@lucide/astro/icons/git-branch';
 import Globe from '@lucide/astro/icons/globe';
@@ -14,40 +13,48 @@ import {
   getPublishedPoems,
   getPublishedVersions,
   getPublishedCollections,
-  collectionPoems,
+  collectionOfPoem,
   getPublishedProjects,
-  getPublishedExperience,
-  getPublishedEducation,
   poemLabel,
+  poemHref,
+  poemPreview,
   formatDate,
 } from '../lib/content';
-import { countDescendants, displayTreeOf, poemKey } from '../lib/tree';
+import { countDescendants, poemKey } from '../lib/tree';
 import site from '../data/site.json';
 
+// Homepage structure (from NN/g grouping research: tight spacing
+// inside a group, wide spacing between groups, one clear container
+// per lane):
+//   hero: identity text beside the route map
+//   Words lane | Work lane: two visually separate columns, each with
+//   one featured item and its own short list, so poems and projects
+//   never blend into one undifferentiated list while scanning.
 const poems = await getPublishedPoems();
 const versions = await getPublishedVersions();
 const projects = await getPublishedProjects();
-const experience = await getPublishedExperience();
-const education = await getPublishedEducation();
+const collections = await getPublishedCollections();
 
 const newestPoem = poems[0];
-const treeNodes = newestPoem ? displayTreeOf(poemKey(newestPoem.id), poems, versions) : [];
+const recentPoems = poems.slice(1, 4);
+const newestCollection = newestPoem ? collectionOfPoem(newestPoem, collections) : null;
 const versionCount = newestPoem ? countDescendants(poemKey(newestPoem.id), versions) : 0;
-const collections = (await getPublishedCollections())
-  .map((collection) => ({ collection, count: collectionPoems(collection, poems).length }))
-  .filter((entry) => entry.count > 0);
 const featuredProject = projects[0];
-const latestRole = experience[0];
-const latestEducation = education[0];
+const moreProjects = projects.slice(1, 4);
 const patreonUrl = site.patreonUrl?.trim();
 
 const routes = [
   { id: 'words', label: 'Words', description: 'Selected poems', href: '/poems', color: '#D47B60' },
-  { id: 'systems', label: 'Work', description: 'I also build things', href: '/work', color: '#8EA9A2' },
+  { id: 'systems', label: 'Work', description: 'Software I build', href: '/work', color: '#8EA9A2' },
   { id: 'about', label: 'About', description: 'Background and experience', href: '/about', color: '#C7A56C' },
 ];
 
 const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}…` : site.bioIntro;
+const PREVIEW_LINES = 6;
+const preview = newestPoem ? poemPreview(newestPoem.data.body, PREVIEW_LINES) : '';
+const truncated = newestPoem
+  ? newestPoem.data.body.split('\n').filter((l) => l.trim().length > 0).length > PREVIEW_LINES
+  : false;
 ---
 
 <BaseLayout title="Prabin Panta | Poems and software" description={description}>
@@ -55,6 +62,7 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-text">
         <h1 id="page-title">Prabin Panta</h1>
+        <p class="pen-name">Poems as <span translate="no">Nefas Dei</span>, software as Prabin Panta</p>
         <p class="intro">{site.bioIntro}</p>
         <ul class="hero-links">
           {
@@ -100,137 +108,110 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
 
     <ScribbleDivider />
 
-    <div class="words-section">
-      <section class="focus-panel words-panel" id="newest-poem" aria-labelledby="newest-title">
-        <div class="section-head">
-          <h2 id="newest-title">Words</h2>
-          <p class="section-note">
-            {versionCount > 0
-              ? `Newest poem, ${versionCount} published ${versionCount === 1 ? 'version' : 'versions'}`
-              : 'Newest poem, not forked yet'}
-          </p>
+    <div class="lanes">
+      <section class="lane lane-words" aria-labelledby="words-title">
+        <div class="lane-head">
+          <h2 id="words-title">Words</h2>
+          <p class="lane-note">Newest poem</p>
         </div>
 
         {
           newestPoem ? (
-            <article>
-              <div class="poem-meta-row">
-                {
-                  newestPoem.data.date ? (
-                    <p class="meta mono">
+            <article class="feature">
+              <div class="feature-meta">
+                <p class="meta">
+                  {newestPoem.data.date ? (
+                    <span class="mono">
                       <time datetime={newestPoem.data.date.toISOString().slice(0, 10)}>
                         {formatDate(newestPoem.data.date)}
                       </time>
-                    </p>
-                  ) : null
-                }
-                <span class="meta-scribble">
-                  <Scribble seed={newestPoem.id} branches={versionCount} />
+                    </span>
+                  ) : null}
+                  {newestCollection ? (
+                    <>
+                      {' '}in <a href={`/collections/${newestCollection.id}/`}>{newestCollection.data.title}</a>
+                    </>
+                  ) : null}
+                </p>
+                <span class="meta-avatar">
+                  <ContributorAvatar seed={newestPoem.id} label={poemLabel(newestPoem)} variant="sunset" />
                 </span>
               </div>
-              {newestPoem.data.title?.trim() ? (
-                <h3>{newestPoem.data.title.trim()}</h3>
-              ) : null}
-              {
-                newestPoem.data.image ? (
-                  <figure class="inline-art">
-                    <img
-                      src={newestPoem.data.image}
-                      alt={newestPoem.data.imageAlt ?? newestPoem.data.artTitle ?? 'Picture for this poem'}
-                      width={newestPoem.data.imageWidth ?? 1200}
-                      height={newestPoem.data.imageHeight ?? 800}
-                      loading="lazy"
-                    />
-                  </figure>
-                ) : null
-              }
-              <p class="poem-text serif">{newestPoem.data.body}</p>
-
-              <h3 class="tree-heading">
-                <span class="tree-heading-icon" aria-hidden="true"><GitFork size={19} /></span> Its tree
-              </h3>
-              {treeNodes.length > 0 ? (
-                <VersionTree nodes={treeNodes} />
-              ) : (
-                <p class="empty-with-scribble">
-                  <span class="inline-scribble">
-                    <Scribble seed={newestPoem.id} branches={0} />
-                  </span>
-                  No versions yet. This poem is a single line: be the first to fork it.
-                </p>
-              )}
-
-              <p class="feature-link">
-                <a href={`/poems/${newestPoem.id}/`}>Read “{poemLabel(newestPoem)}”</a>
-                <a href={`/poems/${newestPoem.id}/#make-it-yours`}>Make it yours</a>
-                <a href="/poems">All poems</a>
+              {newestPoem.data.title?.trim() ? <h3>{newestPoem.data.title.trim()}</h3> : null}
+              <p class="poem-preview poem-text">{preview}</p>
+              {truncated ? <p class="preview-more" aria-hidden="true">…</p> : null}
+              <p class="feature-links">
+                <a href={poemHref(newestPoem, collections)}>Read “{poemLabel(newestPoem)}”</a>
+                <a href={`${poemHref(newestPoem, collections)}#make-it-yours`}>Make it yours</a>
+              </p>
+              <p class="tree-note">
+                <span class="tree-note-icon" aria-hidden="true"><GitFork size={16} /></span>
+                {versionCount > 0 ? (
+                  <>
+                    {versionCount} published {versionCount === 1 ? 'version' : 'versions'}.{' '}
+                    <a href={`${poemHref(newestPoem, collections)}#versions`}>See the tree</a>
+                  </>
+                ) : (
+                  'Not forked yet.'
+                )}
               </p>
             </article>
           ) : (
-            <p class="empty">No poems published yet. Check back soon.</p>
+            <p class="empty">No poems published yet.</p>
           )
         }
 
         {
-          collections.length > 0 ? (
-            <div class="collections-line">
-              <span class="collections-label">Collections</span>
-              <ul class="collections-list">
-                {collections.map(({ collection, count }) => (
+          recentPoems.length > 0 ? (
+            <>
+              <h3 class="list-title">Recent poems</h3>
+              <ul class="lane-list">
+                {recentPoems.map((poem) => (
                   <li>
-                    <a href={`/collections/${collection.id}/`}>
-                      <span class="serif">{collection.data.title}</span>
-                      <span class="collections-count">{count} poems</span>
+                    <a href={poemHref(poem, collections)}>
+                      <span class="lane-list-avatar" aria-hidden="true">
+                        <ContributorAvatar seed={poem.id} label={poemLabel(poem)} variant="sunset" />
+                      </span>
+                      <span class="lane-list-main">
+                        <span class="lane-list-title serif">{poemLabel(poem)}</span>
+                        {poem.data.date ? (
+                          <span class="lane-list-meta mono">
+                            <time datetime={poem.data.date.toISOString().slice(0, 10)}>
+                              {formatDate(poem.data.date)}
+                            </time>
+                          </span>
+                        ) : null}
+                      </span>
                     </a>
                   </li>
                 ))}
               </ul>
-            </div>
+            </>
           ) : null
         }
+
+        <p class="lane-more"><a href="/poems">All poems</a></p>
       </section>
-    </div>
 
-    <ScribbleDivider />
-
-    <div class="focus-grid">
-      <section class="focus-panel" id="work-preview" aria-labelledby="work-preview-title">
-        <div class="section-head">
-          <h2 id="work-preview-title">Work</h2>
-          <p class="section-note">I also build things</p>
+      <section class="lane lane-work" aria-labelledby="work-title">
+        <div class="lane-head">
+          <h2 id="work-title">Work</h2>
+          <p class="lane-note">I also build things</p>
         </div>
 
         {
           featuredProject ? (
-            <article>
+            <article class="feature">
               <h3>{featuredProject.data.name}</h3>
-              {
-                featuredProject.data.image ? (
-                  <figure class="inline-art">
-                    <img
-                      src={featuredProject.data.image}
-                      alt={featuredProject.data.imageAlt ?? featuredProject.data.artTitle ?? `Picture for ${featuredProject.data.name}`}
-                      width={featuredProject.data.imageWidth ?? 1200}
-                      height={featuredProject.data.imageHeight ?? 800}
-                      loading="lazy"
-                    />
-                  </figure>
-                ) : null
-              }
-              <p class="project-desc">{featuredProject.data.description}</p>
-              {featuredProject.data.contribution ? (
-                <p class="muted">{featuredProject.data.contribution}</p>
-              ) : null}
-              <p class="project-meta">
-                {featuredProject.data.year ? (
-                  <span class="mono">{featuredProject.data.year}</span>
-                ) : null}
+              <p class="feature-desc">{featuredProject.data.description}</p>
+              <p class="feature-meta-line">
+                {featuredProject.data.year ? <span class="mono">{featuredProject.data.year}</span> : null}
                 {featuredProject.data.status ? <span>{featuredProject.data.status}</span> : null}
                 {featuredProject.data.technologies.length > 0 ? (
-                  <span>{featuredProject.data.technologies.join(', ')}</span>
+                  <span>{featuredProject.data.technologies.slice(0, 5).join(', ')}</span>
                 ) : null}
               </p>
-              <p class="feature-link">
+              <p class="feature-links">
                 {featuredProject.data.repository?.trim() ? (
                   <a
                     href={featuredProject.data.repository.trim()}
@@ -249,42 +230,44 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
                     <span aria-hidden="true"><Globe size={16} /></span> Live demo
                   </a>
                 ) : null}
-                <a href="/work">All projects</a>
               </p>
             </article>
           ) : (
-            <p class="empty">No projects published yet. Check back soon.</p>
+            <p class="empty">No projects published yet.</p>
           )
         }
-      </section>
 
-      <section class="section" id="about" aria-labelledby="about-title">
-      <div class="section-head">
-        <h2 id="about-title">About</h2>
-        <p class="section-note">Background</p>
-      </div>
-      <ul class="about-facts">
         {
-          latestRole ? (
-            <li>
-              <span class="fact-role">{latestRole.data.role}</span> at{' '}
-              <span>{latestRole.data.organization}</span>
-              {latestRole.data.period ? <span class="mono fact-period">{latestRole.data.period}</span> : null}
-            </li>
+          moreProjects.length > 0 ? (
+            <>
+              <h3 class="list-title">More projects</h3>
+              <ul class="lane-list">
+                {moreProjects.map((project) => (
+                  <li>
+                    <a href="/work">
+                      <span class="lane-list-avatar" aria-hidden="true">
+                        <ContributorAvatar seed={project.data.name} label={project.data.name} variant="beam" />
+                      </span>
+                      <span class="lane-list-main">
+                        <span class="lane-list-title serif">{project.data.name}</span>
+                        <span class="lane-list-meta">
+                          {[
+                            project.data.year ? String(project.data.year) : null,
+                            project.data.technologies.slice(0, 3).join(', ') || null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : null
         }
-        {
-          latestEducation ? (
-            <li>
-              <span class="fact-role">{latestEducation.data.qualification}</span>,{' '}
-              <span>{latestEducation.data.institution}</span>
-            </li>
-          ) : null
-        }
-      </ul>
-        <p class="feature-link">
-          <a href="/about">More about me</a>
-        </p>
+
+        <p class="lane-more"><a href="/work">All projects</a></p>
       </section>
     </div>
   </div>
@@ -293,29 +276,38 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
     .page {
       max-width: 76rem;
       margin: 0 auto;
-      padding: 1rem 1.25rem 2rem;
+      padding: 1rem 1.25rem 3rem;
       min-width: 0;
     }
 
+    /* Hero: identity text beside the map on wide screens. */
     .hero {
       display: grid;
       gap: 2rem;
-      padding: 1.25rem 0 2rem;
+      padding: 0.5rem 0 1rem;
       min-width: 0;
     }
 
     .hero h1 {
       margin: 0;
-      font-size: clamp(2.7rem, 9vw, 4.4rem);
+      font-size: var(--fs-display);
       font-weight: 600;
       letter-spacing: -0.01em;
     }
 
+    .pen-name {
+      margin: 0.6rem 0 0;
+      color: var(--muted);
+      font-family: 'Literata', Georgia, serif;
+      font-style: italic;
+      font-size: 1.15rem;
+    }
+
     .intro {
-      margin: 1.25rem 0 0;
-      max-width: 34rem;
-      font-size: 1.18rem;
-      line-height: 1.7;
+      margin: 1.1rem 0 0;
+      max-width: 32rem;
+      font-size: 1.15rem;
+      line-height: 1.65;
       text-wrap: pretty;
     }
 
@@ -323,7 +315,7 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
       display: flex;
       flex-wrap: wrap;
       gap: 0.25rem 1.4rem;
-      margin: 1.4rem 0 0;
+      margin: 1.2rem 0 0;
       padding: 0;
       list-style: none;
     }
@@ -337,88 +329,49 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
       font-weight: 500;
     }
 
-    .words-section {
-      min-width: 0;
-    }
-
-    .words-panel {
-      max-width: 46rem;
-    }
-
-    .focus-grid {
+    /* Two lanes: a coloured top rule plus a wide gutter is the only
+       separation. No filled panels, so lanes stay quiet and the
+       colour carries the grouping (common region by rule, not box). */
+    .lanes {
       display: grid;
-      gap: 2.25rem;
-      min-width: 0;
-      align-items: start;
-    }
-
-    .collections-line {
-      margin-top: 1.75rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--line);
-    }
-
-    .collections-label {
-      display: block;
-      margin-bottom: 0.5rem;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .collections-list {
-      display: grid;
-      gap: 0.25rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .collections-list a {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.25rem 0.75rem;
-      min-height: 2.75rem;
-      padding: 0.3rem 0;
-      font-size: 1.15rem;
-      font-weight: 600;
-    }
-
-    .collections-count {
-      color: var(--muted);
-      font-family: 'IBM Plex Sans', system-ui, sans-serif;
-      font-size: 0.9rem;
-      font-weight: 400;
-    }
-
-    .focus-panel {
+      gap: 3.5rem;
       min-width: 0;
     }
 
-    .section {
-      padding: 0 0 2rem;
+    .lane {
       min-width: 0;
+      padding-top: 1.1rem;
+      border-top: 3px solid var(--lane-color);
     }
 
-    .section-head {
+    .lane-words {
+      --lane-color: var(--words);
+    }
+
+    .lane-work {
+      --lane-color: var(--systems);
+    }
+
+    .lane-head {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 0.35rem 1.25rem;
-      margin-bottom: 1.25rem;
+      gap: 0.35rem 1.1rem;
+      margin-bottom: 1.1rem;
     }
 
-    .section-head h2 {
+    .lane-head h2 {
       margin: 0;
-      font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+      font-size: var(--fs-h2);
     }
 
-    .section-note {
+    .lane-note {
       margin: 0;
       color: var(--muted);
+      font-size: var(--fs-small);
     }
 
-    .poem-meta-row {
+    .feature-meta {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -426,55 +379,58 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
     }
 
     .meta {
-      margin: 0 0 0.75rem;
+      margin: 0 0 0.6rem;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: var(--fs-meta);
     }
 
-    .meta-scribble {
+    .meta-avatar {
+      display: block;
       flex: none;
-      width: 4rem;
+      width: 2.5rem;
+      min-width: 0;
     }
 
-    .focus-panel h3 {
-      margin: 0 0 1rem;
-      font-size: clamp(1.5rem, 3.5vw, 2rem);
+    .feature h3 {
+      margin: 0 0 0.8rem;
+      font-size: var(--fs-h3);
       overflow-wrap: break-word;
     }
 
-    .inline-art {
-      margin: 0 0 1.5rem;
-      max-width: 22rem;
+    .poem-preview {
+      margin: 0;
     }
 
-    .inline-art img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
+    .preview-more {
+      margin: 0.2rem 0 0;
+      color: var(--muted);
+      font-size: 1.2rem;
+      line-height: 1;
     }
 
-    .tree-heading {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 2.5rem 0 1rem;
-      font-size: 1.35rem;
+    .feature-desc {
+      margin: 0;
+      max-width: 34rem;
+      text-wrap: pretty;
     }
 
-    .tree-heading-icon {
-      display: inline-flex;
-      color: var(--words);
-    }
-
-    .feature-link {
+    .feature-meta-line {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.25rem 1.5rem;
-      margin: 1.5rem 0 0;
+      gap: 0.35rem 1.1rem;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: var(--fs-small);
     }
 
-    .feature-link a {
+    .feature-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.4rem;
+      margin: 1.1rem 0 0;
+    }
+
+    .feature-links a {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
@@ -483,62 +439,85 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
       font-weight: 500;
     }
 
-    .empty-with-scribble {
+    .tree-note {
       display: flex;
       align-items: center;
-      gap: 1rem;
-      color: var(--muted);
-      min-width: 0;
-    }
-
-    .inline-scribble {
-      flex: none;
-      width: 3.5rem;
-    }
-
-    .project-desc {
-      margin: 0 0 1rem;
-      text-wrap: pretty;
-    }
-
-    .project-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem 1.25rem;
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .muted {
-      color: var(--muted);
-      text-wrap: pretty;
-    }
-
-    .about-text {
-      margin: 0;
-      max-width: 38rem;
-      font-size: 1.1rem;
-      text-wrap: pretty;
-    }
-
-    .about-facts {
-      display: grid;
       gap: 0.5rem;
-      margin: 1.4rem 0 0;
-      padding: 0;
-      list-style: none;
-      max-width: 42rem;
+      margin: 0.5rem 0 0;
+      color: var(--muted);
+      font-size: var(--fs-small);
     }
 
-    .fact-role {
+    .tree-note-icon {
+      display: inline-flex;
+      flex: none;
+      color: var(--words);
+    }
+
+    .list-title {
+      margin: 2rem 0 0.4rem;
+      font-size: 1.08rem;
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
       font-weight: 600;
     }
 
-    .fact-period {
-      margin-left: 0.8rem;
+    .lane-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .lane-list a {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-height: 2.75rem;
+      padding: 0.55rem 0.25rem;
+      border-top: 1px solid var(--line);
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .lane-list-avatar {
+      display: block;
+      flex: none;
+      width: 2rem;
+      min-width: 0;
+    }
+
+    .lane-list a:hover .lane-list-title {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    .lane-list-main {
+      display: grid;
+      gap: 0.1rem;
+      min-width: 0;
+    }
+
+    .lane-list-title {
+      font-size: 1.12rem;
+      font-weight: 600;
+      overflow-wrap: break-word;
+    }
+
+    .lane-list-meta {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: var(--fs-meta);
+    }
+
+    .lane-more {
+      margin: 1.4rem 0 0;
+      font-weight: 600;
+    }
+
+    .lane-more a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
     }
 
     .empty {
@@ -553,12 +532,13 @@ const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}
       .hero {
         grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
         align-items: center;
-        padding-top: 2rem;
+        gap: 3rem;
+        padding-top: 1.25rem;
       }
 
-      .focus-grid {
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-        gap: 2.75rem;
+      .lanes {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 4.5rem;
       }
     }
   </style>

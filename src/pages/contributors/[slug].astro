@@ -5,6 +5,8 @@ import ScribbleDivider from '../../components/ScribbleDivider.astro';
 import {
   getPublishedPoems,
   getPublishedVersions,
+  getPublishedCollections,
+  poemHref,
   poemLabel,
   slugifyContributor,
   formatDate,
@@ -29,6 +31,7 @@ interface Props {
 const { author } = Astro.props;
 const poems = await getPublishedPoems();
 const versions = await getPublishedVersions();
+const collections = await getPublishedCollections();
 const poemMap = new Map(poems.map((poem) => [poem.id, poem]));
 const versionMap = new Map(versions.map((entry) => [entry.id, entry]));
 const mine = versions.filter((version) => version.data.author === author);
@@ -38,6 +41,7 @@ const mine = versions.filter((version) => version.data.author === author);
 interface PoemGroup {
   slug: string;
   label: string;
+  href: string;
   entries: Array<{ version: Version; summary: string; parentAuthor: string }>;
 }
 
@@ -45,7 +49,7 @@ const groupMap = new Map<string, PoemGroup>();
 for (const version of mine) {
   const rootSlug = version.data.parentPoem.trim();
   const poem = poemMap.get(rootSlug);
-  const parent = parentInfoOf(version, poemMap, versionMap);
+  const parent = parentInfoOf(version, poemMap, versionMap, collections);
   const parentBody =
     parent?.kind === 'poem'
       ? poemMap.get(parent.slug)?.data.body
@@ -55,6 +59,7 @@ for (const version of mine) {
   const group = groupMap.get(rootSlug) ?? {
     slug: rootSlug,
     label: poem ? poemLabel(poem) : rootSlug,
+    href: poem ? poemHref(poem, collections) : `/poems/${rootSlug}/`,
     entries: [],
   };
   group.entries.push({
@@ -118,7 +123,7 @@ const groups = [...groupMap.values()].sort((a, b) => {
         <section aria-labelledby={`poem-${slugifyContributor(group.slug)}`}>
           <ScribbleDivider />
           <h2 id={`poem-${slugifyContributor(group.slug)}`}>
-            <a href={`/poems/${group.slug}/`}>{group.label}</a>
+            <a href={group.href}>{group.label}</a>
           </h2>
           <ul class="version-list">
             {group.entries.map((entry) => (
@@ -182,7 +187,7 @@ const groups = [...groupMap.values()].sort((a, b) => {
 
     h1 {
       margin: 0;
-      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-size: var(--fs-h1);
       overflow-wrap: break-word;
     }
 
@@ -205,7 +210,7 @@ const groups = [...groupMap.values()].sort((a, b) => {
 
     section h2 {
       margin: 0 0 1.25rem;
-      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-size: var(--fs-h2);
       overflow-wrap: break-word;
     }
 

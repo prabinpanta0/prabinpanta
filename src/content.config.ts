@@ -27,12 +27,21 @@ const poems = defineCollection({
     artTitle: z.string().optional(),
     artCreator: z.string().optional(),
     artLicence: z.string().optional(),
+    // The one collection this poem belongs to (reference picked in
+    // Pages CMS on the poem itself), so a poem can never sit in two
+    // collections at once. Empty means the poem stands alone.
+    collection: z.string().optional(),
   }),
 });
 
-// Collections (books or series) group existing poems in reading order.
-// The owner picks poems in Pages CMS with a reference field; each
-// collection gets its own page and a section in the poems index.
+// Collections (books or series) group poems by the poem's own
+// `collection` field; reading order comes from the poem file names
+// (001-, 002-…). Each collection gets its own page, and its PDF/EPUB
+// downloads are generated at build time from the current poems (see
+// src/lib/book.ts), so no download files are kept in the CMS by hand.
+// The legacy `poems`, `pdf`, and `epub` fields stay in the schema so
+// older files keep loading; they are no longer used when poems carry
+// their own collection.
 const poemCollections = defineCollection({
   loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/collections' }),
   schema: z.object({

@@ -51,6 +51,15 @@ content:
         default: ""
         options:
           format: yyyy-MM-dd
+      - name: collection
+        label: Collection (optional, leave empty for a standalone poem)
+        type: reference
+        required: false
+        options:
+          collection: collections
+          value: "{path}"
+          label: "{fields.title}"
+          search: title
       - name: draft
         label: Draft (hide from site)
         type: boolean
@@ -74,27 +83,9 @@ content:
         label: Introduction (plain text; blank line starts a new paragraph)
         type: text
         required: false
-      - name: poems
-        label: Poems in this collection (pick in reading order)
-        type: reference
-        required: false
-        options:
-          collection: poems
-          multiple: true
-          value: "{path}"
-          label: "{fields.title}"
-          search: title
       - name: chapterSize
         label: Poems per chapter (optional, e.g. 5)
         type: number
-        required: false
-      - name: pdf
-        label: PDF download path (optional, e.g. /downloads/book.pdf)
-        type: string
-        required: false
-      - name: epub
-        label: EPUB download path (optional, e.g. /downloads/book.epub)
-        type: string
         required: false
       - name: draft
         label: Draft (hide from site)

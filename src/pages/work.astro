@@ -5,6 +5,7 @@ import LicenceNote from '../components/LicenceNote.astro';
 import GitBranch from '@lucide/astro/icons/git-branch';
 import Globe from '@lucide/astro/icons/globe';
 import { getPublishedProjects } from '../lib/content';
+import ContributorAvatar from '../components/ContributorAvatar.astro';
 
 const projects = await getPublishedProjects();
 ---
@@ -28,7 +29,12 @@ const projects = await getPublishedProjects();
           {projects.map((project) => (
             <li class="project-row">
               <div class="project-text">
-                <h2>{project.data.name}</h2>
+                <div class="project-head">
+                  <span class="project-avatar">
+                    <ContributorAvatar seed={project.data.name} label={project.data.name} variant="beam" />
+                  </span>
+                  <h2>{project.data.name}</h2>
+                </div>
                 <p class="project-desc">{project.data.description}</p>
                 {project.data.contribution ? (
                   <p class="project-contrib">{project.data.contribution}</p>
@@ -99,15 +105,7 @@ const projects = await getPublishedProjects();
 
     h1 {
       margin: 0;
-      font-size: clamp(2.4rem, 7vw, 3.8rem);
-    }
-
-    .lede {
-      margin: 1rem 0 2.5rem;
-      color: var(--muted);
-      font-size: 1.1rem;
-      max-width: 42rem;
-      text-wrap: pretty;
+      font-size: var(--fs-h1);
     }
 
     .project-list {
@@ -127,9 +125,27 @@ const projects = await getPublishedProjects();
       min-width: 0;
     }
 
+    .project-head {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .project-avatar {
+      display: block;
+      flex: none;
+      width: 3rem;
+      min-width: 0;
+    }
+
+    .project-head h2 {
+      margin: 0;
+    }
+
     .project-row h2 {
       margin: 0 0 0.9rem;
-      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-size: var(--fs-h2);
       overflow-wrap: break-word;
     }
 

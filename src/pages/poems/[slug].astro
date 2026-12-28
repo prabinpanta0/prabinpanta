@@ -1,398 +1,74 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Scribble from '../../components/Scribble.astro';
-import ScribbleDivider from '../../components/ScribbleDivider.astro';
-import LicenceNote from '../../components/LicenceNote.astro';
-import VersionTree from '../../components/VersionTree.astro';
-import GitFork from '@lucide/astro/icons/git-fork';
-import ForkEditor from '../../components/ForkEditor.svelte';
-import ReadingProgress from '../../components/ReadingProgress.astro';
+import PoemArticle from '../../components/PoemArticle.astro';
 import {
-  POEM_AUTHOR,
   getPublishedPoems,
   getPublishedVersions,
   getPublishedCollections,
-  collectionPoems,
   collectionOfPoem,
+  poemNav,
+  poemHref,
   poemLabel,
   poemFirstLine,
   formatDate,
   type Poem,
 } from '../../lib/content';
 import { countDescendants, displayTreeOf, poemKey } from '../../lib/tree';
-import site from '../../data/site.json';
+import { poemIconDataUri } from '../../lib/social';
 
+// Only standalone poems render here. Poems in a collection live under
+// /collections/<collection>/<poem>/, and their old /poems/<id>/
+// addresses redirect there (see astro.config.mjs).
 export async function getStaticPaths() {
   const poems = await getPublishedPoems();
-  return poems.map((poem, index) => ({
+  const collections = await getPublishedCollections();
+  const standalone = poems.filter((poem) => !collectionOfPoem(poem, collections));
+  return standalone.map((poem) => ({
     params: { slug: poem.id },
-    props: {
-      poem,
-      newer: poems[index - 1] ?? null,
-      older: poems[index + 1] ?? null,
-    },
+    props: { poem },
   }));
 }
 
 interface Props {
   poem: Poem;
-  newer: Poem | null;
-  older: Poem | null;
 }
 
-const { poem, newer, older } = Astro.props;
+const { poem } = Astro.props;
 const allPoems = await getPublishedPoems();
 const versions = await getPublishedVersions();
 const collections = await getPublishedCollections();
-const collection = collectionOfPoem(poem.id, collections);
-const collectionItems = collection ? collectionPoems(collection, allPoems) : [];
-const itemIndex = collection ? collectionItems.findIndex((item) => item.id === poem.id) : -1;
-const prevInBook = itemIndex > 0 ? collectionItems[itemIndex - 1] : null;
-const nextInBook =
-  itemIndex >= 0 && itemIndex < collectionItems.length - 1
-    ? collectionItems[itemIndex + 1]
-    : null;
-const collectionPdf = collection?.data.pdf?.trim();
-const collectionEpub = collection?.data.epub?.trim();
+const nav = poemNav(poem, allPoems, collections);
 const treeNodes = displayTreeOf(poemKey(poem.id), allPoems, versions);
 const versionCount = countDescendants(poemKey(poem.id), versions);
 
 const title = poem.data.title?.trim();
-const isoDate = poem.data.date?.toISOString().slice(0, 10);
 const pageTitle = title
   ? `${title} | Prabin Panta`
   : poem.data.date
     ? `Poem from ${formatDate(poem.data.date)} | Prabin Panta`
     : `${poemLabel(poem).slice(0, 60)} | Prabin Panta`;
 const description = poemFirstLine(poem.data.body);
+
+const navLink = (target: Poem | null, label: string) =>
+  target ? { href: poemHref(target, collections), label, title: poemLabel(target) } : null;
 ---
 
-<BaseLayout title={pageTitle} description={description} ogType="article">
-  <ReadingProgress />
-  <article class="poem-article">
-    <div class="poem-head-row">
-      {
-        poem.data.date ? (
-          <p class="poem-date mono">
-            <time datetime={isoDate}>{formatDate(poem.data.date)}</time>
-          </p>
-        ) : null
-      }
-      <span class="head-scribble">
-        <Scribble seed={poem.id} branches={versionCount} />
-      </span>
-    </div>
-
-    {title ? <h1>{title}</h1> : <h1 class="visually-hidden">{poem.data.date ? `Poem from ${formatDate(poem.data.date)}` : poemLabel(poem)}</h1>}
-
-    {
-      collection ? (
-        <div class="poem-collection">
-          <p>
-            From the collection{' '}
-            <a href={`/collections/${collection.id}/`}>{collection.data.title}</a>
-          </p>
-          {collectionPdf || collectionEpub ? (
-            <p>
-              Whole collection:{' '}
-              {collectionPdf ? <a href={collectionPdf}>PDF</a> : null}
-              {collectionPdf && collectionEpub ? ' or ' : null}
-              {collectionEpub ? <a href={collectionEpub}>EPUB</a> : null}
-            </p>
-          ) : null}
-        </div>
-      ) : null
-    }
-
-    {
-      poem.data.image ? (
-        <figure class="poem-art">
-          <img
-            src={poem.data.image}
-            alt={poem.data.imageAlt ?? poem.data.artTitle ?? 'Picture for this poem'}
-            width={poem.data.imageWidth ?? 1200}
-            height={poem.data.imageHeight ?? 800}
-            loading="lazy"
-          />
-          <figcaption>
-            <span>
-              {poem.data.artTitle?.trim() || 'Artwork for this poem'}
-              {poem.data.artCreator?.trim() ? ` by ${poem.data.artCreator.trim()}` : ''}
-            </span>
-            {poem.data.artLicence?.trim() ? (
-              <span>
-                Licence:{' '}
-                {poem.data.artLicence.includes('BY-SA') ? (
-                  <LicenceNote id="poem-art-licence" />
-                ) : (
-                  poem.data.artLicence
-                )}
-              </span>
-            ) : null}
-            <a href="/credits#artwork">Artwork credits</a>
-          </figcaption>
-        </figure>
-      ) : null
-    }
-
-    <!-- The poem is read here and edited here: ForkEditor renders the
-         body exactly as stored, then swaps it for an editable copy in
-         place when the reader chooses "Make it yours". -->
-    <ForkEditor
-      parentLabel={poemLabel(poem)}
-      parentAuthor={POEM_AUTHOR}
-      parentPoemSlug={poem.id}
-      parentBody={poem.data.body}
-      recipientEmail={site.email}
-      client:load
-    />
-
-    <ScribbleDivider />
-
-    <p class="poem-licence">This poem is licensed under <LicenceNote id="poem-licence" />. Hover or focus the licence to see what it allows.</p>
-
-    <section class="tree-section" aria-labelledby="versions-title">
-      <h2 id="versions-title" class="tree-title">
-        <span class="tree-title-icon" aria-hidden="true"><GitFork size={20} /></span> Versions of this poem
-      </h2>
-      {
-        treeNodes.length > 0 ? (
-          <VersionTree nodes={treeNodes} />
-        ) : (
-          <p class="empty-with-scribble">
-            <span class="inline-scribble">
-              <Scribble seed={poem.id} branches={0} />
-            </span>
-            No versions yet. This poem is a single line : be the first to fork it below.
-          </p>
-        )
-      }
-    </section>
-
-    {
-      collection && (prevInBook || nextInBook) ? (
-        <nav class="poem-nav book-nav" aria-label={`More from ${collection.data.title}`}>
-          {
-            prevInBook ? (
-              <a class="poem-nav-link" href={`/poems/${prevInBook.id}/`}>
-                <span class="poem-nav-label">Previous in this collection</span>
-                <span class="poem-nav-title">{poemLabel(prevInBook)}</span>
-              </a>
-            ) : (
-              <span />
-            )
-          }
-          {
-            nextInBook ? (
-              <a class="poem-nav-link poem-nav-next" href={`/poems/${nextInBook.id}/`}>
-                <span class="poem-nav-label">Next in this collection</span>
-                <span class="poem-nav-title">{poemLabel(nextInBook)}</span>
-              </a>
-            ) : (
-              <span />
-            )
-          }
-        </nav>
-      ) : null
-    }
-
-    <nav class="poem-nav" aria-label="More poems">
-      {
-        older ? (
-          <a class="poem-nav-link" href={`/poems/${older.id}/`}>
-            <span class="poem-nav-label">Older poem</span>
-            <span class="poem-nav-title">{poemLabel(older)}</span>
-          </a>
-        ) : (
-          <span />
-        )
-      }
-      <a class="poem-nav-link poem-nav-archive" href="/poems">All poems</a>
-      {
-        newer ? (
-          <a class="poem-nav-link poem-nav-next" href={`/poems/${newer.id}/`}>
-            <span class="poem-nav-label">Newer poem</span>
-            <span class="poem-nav-title">{poemLabel(newer)}</span>
-          </a>
-        ) : (
-          <span />
-        )
-      }
-    </nav>
-  </article>
-
-  <style>
-    .poem-article {
-      max-width: 43rem;
-      margin: 0 auto;
-      padding: 1.75rem 1.25rem 4rem;
-      min-width: 0;
-    }
-
-    .poem-head-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .poem-date {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .poem-collection {
-      margin: -1.25rem 0 2rem;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .poem-collection p {
-      margin: 0;
-    }
-
-    .poem-collection p + p {
-      margin-top: 0.35rem;
-    }
-
-    .poem-collection a {
-      color: var(--fg);
-    }
-
-    .book-nav {
-      margin-top: 2.25rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--line);
-    }
-
-    .head-scribble {
-      flex: none;
-      width: 4rem;
-    }
-
-    h1 {
-      margin: 0 0 2rem;
-      font-size: clamp(1.9rem, 6vw, 2.7rem);
-    }
-
-    .poem-art {
-      margin: 0 auto 2.75rem;
-      max-width: 34rem;
-    }
-
-    .poem-art img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 10px;
-    }
-
-    .poem-art figcaption {
-      display: grid;
-      gap: 0.25rem;
-      margin-top: 0.8rem;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .poem-art figcaption a {
-      justify-self: start;
-      padding: 0.3rem 0;
-    }
-
-    .poem-licence {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .tree-title {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .tree-title-icon {
-      display: inline-flex;
-      color: var(--words);
-    }
-
-    .tree-section {
-      margin-top: 2.25rem
-    }
-
-    .tree-section h2 {
-      margin: 0 0 1.25rem;
-      font-size: 1.5rem;
-    }
-
-    .empty-with-scribble {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      color: var(--muted);
-      min-width: 0;
-    }
-
-    .inline-scribble {
-      flex: none;
-      width: 3.5rem;
-    }
-
-    .poem-nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.75rem 1.5rem;
-      margin-top: 2.25rem
-    }
-
-    .poem-nav-link {
-      display: block;
-      min-height: 2.75rem;
-      padding: 0.4rem 0;
-      font-weight: 500;
-      min-width: 0;
-      text-decoration: none;
-    }
-
-    .poem-nav-link:hover .poem-nav-title {
-      text-decoration-thickness: 2px;
-    }
-
-    .poem-nav-label {
-      display: block;
-      color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 400;
-    }
-
-    .poem-nav-title {
-      display: block;
-      margin-top: 0.15rem;
-      overflow-wrap: break-word;
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.18em;
-    }
-
-    .poem-nav-next {
-      text-align: right;
-    }
-
-    .poem-nav-archive {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.18em;
-    }
-
-    @media (min-width: 48rem) {
-      .poem-article {
-        padding: 2.75rem 2rem 4rem;
-      }
-    }
-  </style>
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  ogType="article"
+  ogImage={`/poems/${poem.id}/og.png`}
+  ogImageAlt={`Social preview for “${poemLabel(poem)}”, a poem by Prabin Panta (Nefas Dei)`}
+  faviconHref={poemIconDataUri(poem.id, versionCount)}
+>
+  <PoemArticle
+    poem={poem}
+    collection={null}
+    prev={navLink(nav.prev, 'Older poem')}
+    next={navLink(nav.next, 'Newer poem')}
+    up={{ href: '/poems', label: 'Library', title: 'All poems' }}
+    posterHref={`/poems/${poem.id}/poster.png`}
+    treeNodes={treeNodes}
+    versionCount={versionCount}
+  />
 </BaseLayout>

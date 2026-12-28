@@ -1,8 +1,4 @@
 <script lang="ts">
-  import { animate } from 'motion';
-  import { onMount, tick } from 'svelte';
-  import { seededRandom, smoothPath } from '../lib/doodle';
-
   // The component owns its hover/focus state. Callers pass route data only;
   // there are no boolean behaviour props to proliferate.
   export interface Route {
@@ -16,211 +12,96 @@
   let { routes }: { routes: Route[] } = $props();
 
   let activeId = $state<string | null>(null);
-  let root: HTMLDivElement | undefined = $state(undefined);
-
-  interface NetLink {
-    x1: number;
-    y1: number;
-    x2: number;
-    y2: number;
-  }
-
-  interface NetNode {
-    x: number;
-    y: number;
-    r: number;
-  }
-
-  interface Ring {
-    cx: number;
-    cy: number;
-    rx: number;
-    ry: number;
-    tilt: number;
-  }
-
-  // Hand-drawn routes plus a loose field of lines and nodes around them,
-  // like a chart someone sketched: paths, a net of connections, contour
-  // rings, and junction dots. The server render uses a fixed seed; every
-  // real visit redraws with a fresh seed.
-  function makeMap(seed: string | number) {
-    const rand = seededRandom(seed);
-    const jitter = (amp: number) => (rand() - 0.5) * 2 * amp;
-    const wordsPhase = rand() * Math.PI * 2;
-    const systemsPhase = rand() * Math.PI * 2;
-    const aboutPhase = rand() * Math.PI * 2;
-
-    const wordsPoints = Array.from({ length: 11 }, (_, i) => {
-      const x = -20 + i * 68;
-      return {
-        x,
-        y: 208 - (x + 20) * 0.105 + Math.sin((x + 20) / 150 + wordsPhase) * 14 + jitter(7),
-      };
-    });
-    const systemsPoints = Array.from({ length: 11 }, (_, i) => {
-      const x = -20 + i * 68;
-      return {
-        x,
-        y: 104 + (x + 20) * 0.16 + Math.sin((x + 20) / 170 + systemsPhase) * 16 + jitter(7),
-      };
-    });
-    const aboutPoints = Array.from({ length: 11 }, (_, i) => {
-      const t = i / 10;
-      return {
-        x: 258 + t * 322 + Math.sin(t * 5 + aboutPhase) * 10 + jitter(6),
-        y: 346 - t * 318 + Math.sin(t * 7 + aboutPhase) * 8 + jitter(6),
-      };
-    });
-
-    const words = smoothPath(wordsPoints);
-    const systems = smoothPath(systemsPoints);
-    const about = smoothPath(aboutPoints);
-
-    // A net: scattered points joined to their near neighbours.
-    const netPoints = Array.from({ length: 24 }, () => ({
-      x: 20 + rand() * 600,
-      y: 24 + rand() * 292,
-    }));
-    const netLinks: NetLink[] = [];
-    for (let i = 0; i < netPoints.length; i++) {
-      let links = 0;
-      for (let j = i + 1; j < netPoints.length && links < 2; j++) {
-        const a = netPoints[i];
-        const b = netPoints[j];
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
-        if (dist > 40 && dist < 150) {
-          netLinks.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
-          links++;
-        }
-      }
-    }
-
-    // Junction dots along the routes and at some net points.
-    const routeNodes: NetNode[] = [...wordsPoints, ...systemsPoints, ...aboutPoints]
-      .filter((_, index) => index % 2 === 0)
-      .map((point) => ({
-        x: point.x + jitter(3),
-        y: point.y + jitter(3),
-        r: 1.6 + rand() * 1.8,
-      }));
-    const netNodes: NetNode[] = netPoints
-      .filter((_, index) => index % 3 === 0)
-      .map((point) => ({ x: point.x, y: point.y, r: 1 + rand() * 1.6 }));
-
-    // Loose contour rings that the lines pass through.
-    const rings: Ring[] = Array.from({ length: 4 }, () => ({
-      cx: 90 + rand() * 460,
-      cy: 60 + rand() * 220,
-      rx: 46 + rand() * 90,
-      ry: 22 + rand() * 48,
-      tilt: -40 + rand() * 80,
-    }));
-
-    return {
-      words,
-      systems,
-      about,
-      netLinks,
-      routeNodes,
-      netNodes,
-      rings,
-    };
-  }
-
-  let map = $state(makeMap('prabin-route-map'));
 
   function setActive(id: string | null) {
     activeId = id;
   }
 
-  // Redraw with a fresh seed, then draw the three routes in once.
-  // Skipped entirely when the visitor prefers reduced motion; the
-  // finished map is also what shows with JavaScript disabled.
-  onMount(async () => {
-    if (!root) return;
-    map = makeMap(Math.random().toString(36).slice(2));
-    await tick();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const elements = root.querySelectorAll<SVGPathElement>('path[data-route]');
-    elements.forEach((path, index) => {
-      animate(
-        path,
-        { pathLength: [0, 1] },
-        { duration: 1.5, delay: index * 0.25, ease: [0.65, 0, 0.35, 1] },
-      );
-    });
-  });
+  const dim = (id: string) => activeId !== null && activeId !== id;
 </script>
 
-<div class="route-map" bind:this={root}>
-  <!-- Decorative map art. The real navigation is the list below, so this
-       SVG is hidden from assistive tech and ignores pointer input. -->
-  <svg class="map-art" viewBox="0 0 640 340" aria-hidden="true" focusable="false">
-    <g class="net">
-      {#each map.rings as ring}
-        <ellipse
-          cx={ring.cx}
-          cy={ring.cy}
-          rx={ring.rx}
-          ry={ring.ry}
-          transform={`rotate(${ring.tilt} ${ring.cx} ${ring.cy})`}
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1"
-          stroke-dasharray="3 7"
-        />
-      {/each}
-      {#each map.netLinks as link}
-        <line
-          x1={link.x1}
-          y1={link.y1}
-          x2={link.x2}
-          y2={link.y2}
-          stroke="currentColor"
-          stroke-width="1"
-        />
-      {/each}
-      {#each map.netNodes as node}
-        <circle cx={node.x} cy={node.y} r={node.r} fill="currentColor" opacity="0.55" />
-      {/each}
+<div class="route-map">
+  <!-- Hero illustration: an ink-blob poet and a little computer talking
+       through tin cans, words travelling one way and code the other.
+       Decorative next to the real navigation list below it, so it is
+       hidden from assistive tech. Hovering a route dims the other
+       characters. Animation respects prefers-reduced-motion. -->
+  <svg class="map-art" viewBox="0 0 660 340" aria-hidden="true" focusable="false">
+    <style>
+      .h-ink { stroke: var(--muted); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .h-face { stroke: #151b1b; stroke-width: 3.5; fill: none; stroke-linecap: round; }
+      .h-dot { fill: #151b1b; }
+      .h-word { font: italic 20px Literata, Georgia, serif; fill: #d47b60; text-anchor: middle; }
+      .h-code { font: 600 18px ui-monospace, monospace; fill: #8ea9a2; text-anchor: middle; }
+      .h-bob { animation: h-bob 3s ease-in-out infinite; }
+      .h-late { animation-delay: -1.5s; }
+      .h-eye { animation: h-blink 4s infinite; transform-box: fill-box; transform-origin: center; }
+      .h-dim { transition: opacity 180ms ease; }
+      .h-dim.dim { opacity: 0.3; }
+      @keyframes h-bob { 50% { transform: translateY(-6px); } }
+      @keyframes h-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+      @media (prefers-reduced-motion: reduce) {
+        .h-bob, .h-eye { animation: none; }
+        .h-move { display: none; }
+      }
+    </style>
+    <path
+      class="h-dim"
+      class:dim={dim('about')}
+      d="M196 214 C 250 320, 410 320, 464 214"
+      fill="none"
+      stroke="#c7a56c"
+      stroke-width="3"
+    />
+    <path class="h-ink" d="M40 290 Q180 280 300 292 T620 288" opacity=".5" />
+
+    <!-- poet: ink blob -->
+    <g class="h-bob h-dim" class:dim={dim('words')}>
+      <path fill="#d47b60" d="M70 210C62 150 92 108 138 112C186 106 214 146 204 196C222 240 196 282 162 270C150 296 122 290 116 272C86 290 54 262 70 210Z" />
+      <circle class="h-dot h-eye" cx="122" cy="166" r="8" /><circle class="h-dot h-eye" cx="164" cy="164" r="8" />
+      <path class="h-face" d="M130 192Q146 210 164 190" />
+      <!-- quill -->
+      <path fill="#c7a56c" d="M84 122C40 108 30 66 36 40C70 52 104 82 100 122Z" />
+      <path class="h-face" d="M44 54L106 142" />
+      <!-- can -->
+      <path fill="#c7a56c" d="M168 200L198 194L206 232L176 238Z" />
+      <path class="h-face" d="M174 212l29-6M176 224l29-6" />
     </g>
 
-    <path
-      data-route="words"
-      class:active={activeId === 'words'}
-      class:dim={activeId !== null && activeId !== 'words'}
-      d={map.words}
-      fill="none"
-      stroke="#D47B60"
-      stroke-width="3"
-      stroke-linecap="round"
-    />
-    <path
-      data-route="systems"
-      class:active={activeId === 'systems'}
-      class:dim={activeId !== null && activeId !== 'systems'}
-      d={map.systems}
-      fill="none"
-      stroke="#8EA9A2"
-      stroke-width="3"
-      stroke-linecap="round"
-    />
-    <path
-      data-route="about"
-      class:active={activeId === 'about'}
-      class:dim={activeId !== null && activeId !== 'about'}
-      d={map.about}
-      fill="none"
-      stroke="#C7A56C"
-      stroke-width="3"
-      stroke-linecap="round"
-    />
-
-    <g class="nodes">
-      {#each map.routeNodes as node}
-        <circle cx={node.x} cy={node.y} r={node.r} fill="#151B1B" stroke="currentColor" stroke-width="1.2" />
-      {/each}
+    <!-- coder: little computer -->
+    <g class="h-bob h-late h-dim" class:dim={dim('systems')}>
+      <rect x="462" y="118" width="142" height="116" rx="22" fill="#8ea9a2" />
+      <rect x="478" y="134" width="110" height="80" rx="12" fill="#cfe0da" />
+      <circle class="h-dot h-eye" cx="514" cy="164" r="8" /><circle class="h-dot h-eye" cx="554" cy="164" r="8" />
+      <path class="h-face" d="M520 188Q534 202 548 188" />
+      <path class="h-ink" d="M533 118V92M506 234l-10 40M558 234l12 40M482 276h16M568 276h16" />
+      <circle cx="533" cy="86" r="8" fill="#d47b60" />
+      <path fill="#c7a56c" d="M492 200L462 194L454 232L484 238Z" />
+      <path class="h-face" d="M486 212l-29-6M484 224l-29-6" />
     </g>
+
+    <g class="h-move">
+      <animateMotion dur="6s" begin="-0s" repeatCount="indefinite" path="M196 214 C 250 320, 410 320, 464 214" />
+      <text class="h-word" y="-10">moon<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.45;.55;1" dur="6s" begin="-0s" repeatCount="indefinite" /></text>
+      <text class="h-code" y="-10" opacity="0">{'{ }'}<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.45;.55;.92;1" dur="6s" begin="-0s" repeatCount="indefinite" /></text>
+    </g>
+    <g class="h-move">
+      <animateMotion dur="6s" begin="-2s" repeatCount="indefinite" path="M196 214 C 250 320, 410 320, 464 214" />
+      <text class="h-word" y="-10">love<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.45;.55;1" dur="6s" begin="-2s" repeatCount="indefinite" /></text>
+      <text class="h-code" y="-10" opacity="0">0 1<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.45;.55;.92;1" dur="6s" begin="-2s" repeatCount="indefinite" /></text>
+    </g>
+    <g class="h-move">
+      <animateMotion dur="6s" begin="-4s" repeatCount="indefinite" path="M196 214 C 250 320, 410 320, 464 214" />
+      <text class="h-word" y="-10">once<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.08;.45;.55;1" dur="6s" begin="-4s" repeatCount="indefinite" /></text>
+      <text class="h-code" y="-10" opacity="0"></text>
+    </g>
+
+    <!-- paper plane and sparks -->
+    <g class="h-bob h-dim" class:dim={dim('about')}>
+      <path class="h-ink" d="M292 92L372 62L340 128L326 104Z M326 104L372 62" />
+      <path class="h-ink" d="M214 120q30 22 70-14" stroke-dasharray="2 10" />
+    </g>
+    <path class="h-ink" d="M250 50v18M241 59h18M430 92v14M423 99h14M620 70v18M611 79h18" />
   </svg>
 
   <nav aria-label="Site sections">
@@ -253,31 +134,6 @@
     display: block;
     width: 100%;
     height: auto;
-    color: var(--muted);
-  }
-
-  .map-art .net line,
-  .map-art .net ellipse {
-    opacity: 0.22;
-  }
-
-  .map-art .nodes circle {
-    opacity: 0.9;
-    transition: opacity 180ms ease;
-  }
-
-  .map-art path {
-    transition:
-      stroke-width 180ms ease,
-      opacity 180ms ease;
-  }
-
-  .map-art path.active {
-    stroke-width: 6;
-  }
-
-  .map-art path.dim {
-    opacity: 0.35;
   }
 
   .route-list {
@@ -315,13 +171,6 @@
     margin-top: 0.15rem;
     color: var(--muted);
     font-size: 0.95rem;
-  }
-
-  /* Mobile: the map becomes a compact vertical route list, no map art. */
-  @media (max-width: 47.999rem) {
-    .map-art {
-      display: none;
-    }
   }
 
   @media (min-width: 48rem) {

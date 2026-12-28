@@ -6,9 +6,29 @@ import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
+// Preload the same woff2 files the CSS declares, so first paint
+// already uses the real fonts instead of swapping in late (a late
+// swap visibly resizes text and reads as a zoom on page switch).
+import literata400Url from '@fontsource/literata/files/literata-latin-400-normal.woff2?url';
+import literata400ItalicUrl from '@fontsource/literata/files/literata-latin-400-italic.woff2?url';
+import literata600Url from '@fontsource/literata/files/literata-latin-600-normal.woff2?url';
+import plexSans400Url from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import plexSans500Url from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?url';
+import plexSans600Url from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
+import plexMono400Url from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+
+const fontPreloads = [
+  literata400Url,
+  literata400ItalicUrl,
+  literata600Url,
+  plexSans400Url,
+  plexSans500Url,
+  plexSans600Url,
+  plexMono400Url,
+];
 import '../styles/global.css';
 import site from '../data/site.json';
-import { getPublishedCollections, getSocialLinks } from '../lib/content';
+import { getSocialLinks } from '../lib/content';
 import Sun from '@lucide/astro/icons/sun';
 import Moon from '@lucide/astro/icons/moon';
 
@@ -20,11 +40,18 @@ interface Props {
   // Optional extra RSS feed for a section (e.g. one collection).
   rssHref?: string;
   rssTitle?: string;
+  // Per-page social preview (poems, collections, versions generate
+  // their own at build time). Defaults to the site-wide preview.
+  ogImage?: string;
+  ogImageAlt?: string;
+  // Per-page favicon (poem pages use their own scribble icon).
+  faviconHref?: string;
 }
 
-const { title, description, noindex = false, ogType = 'website', rssHref, rssTitle } = Astro.props;
+const { title, description, noindex = false, ogType = 'website', rssHref, rssTitle, ogImage: ogImageProp, ogImageAlt, faviconHref } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/preview.png', Astro.site);
+const ogImage = new URL(ogImageProp ?? '/preview.png', Astro.site);
+const sitePreview = new URL('/preview.png', Astro.site);
 const metaDescription =
   description.length > 160 ? `${description.slice(0, 157)}…` : description;
 const sameAs = getSocialLinks()
@@ -45,7 +72,7 @@ const structuredData = {
       '@id': `${new URL('/', Astro.site).href}#person`,
       name: site.siteName,
       url: new URL('/', Astro.site).href,
-      image: ogImage.href,
+      image: sitePreview.href,
       description: site.bioIntro,
       ...(site.email ? { email: `mailto:${site.email}` } : {}),
       sameAs,
@@ -55,7 +82,6 @@ const structuredData = {
 };
 const year = new Intl.DateTimeFormat('en', { year: 'numeric' }).format(new Date());
 const patreonUrl = site.patreonUrl?.trim();
-const footerCollections = await getPublishedCollections();
 ---
 
 <!doctype html>
@@ -84,7 +110,10 @@ const footerCollections = await getPublishedCollections();
       )
     }
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {fontPreloads.map((href) => (
+      <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
+    ))}
+    <link rel="icon" type="image/svg+xml" href={faviconHref ?? '/favicon.svg'} />
     <link rel="alternate" type="application/rss+xml" title="Prabin Panta : Poems" href="/rss.xml" />
     {
       rssHref ? (
@@ -108,7 +137,7 @@ const footerCollections = await getPublishedCollections();
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Prabin Panta name and introduction with three coloured route lines for Words, Work, and About"
+      content={ogImageAlt ?? 'Prabin Panta name and introduction with three coloured route lines for Words, Work, and About'}
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -116,7 +145,7 @@ const footerCollections = await getPublishedCollections();
     <meta name="twitter:image" content={ogImage} />
     <meta
       name="twitter:image:alt"
-      content="Prabin Panta name and introduction with three coloured route lines for Words, Work, and About"
+      content={ogImageAlt ?? 'Prabin Panta name and introduction with three coloured route lines for Words, Work, and About'}
     />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <script is:inline type="module" src="/playful-avatars.js"></script>
@@ -161,11 +190,6 @@ const footerCollections = await getPublishedCollections();
         <ul class="nav-list">
           <li><a href="/">Home</a></li>
           <li><a href="/poems">Poems</a></li>
-          {
-            footerCollections.map((collection) => (
-              <li><a href={`/collections/${collection.id}/`}>{collection.data.title}</a></li>
-            ))
-          }
           <li><a href="/work">Work</a></li>
           <li><a href="/about">About</a></li>
           <li><a href="/support">Support</a></li>

@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContributorAvatar from '../components/ContributorAvatar.astro';
-import Scribble from '../components/Scribble.astro';
 import ScribbleDivider from '../components/ScribbleDivider.astro';
 import LicenceNote from '../components/LicenceNote.astro';
 import {
@@ -9,6 +8,8 @@ import {
   getPublishedPoems,
   getPublishedProjects,
   getPublishedVersions,
+  getPublishedCollections,
+  poemHref,
   poemLabel,
   slugifyContributor,
   type Version,
@@ -19,6 +20,7 @@ const creators = await getPublishedCreators();
 const poems = await getPublishedPoems();
 const projects = await getPublishedProjects();
 const versions = await getPublishedVersions();
+const collections = await getPublishedCollections();
 const poemById = new Map(poems.map((poem) => [poem.id, poem]));
 
 // Poem contributors: one row per version author, with the poems they
@@ -55,8 +57,7 @@ const contributors = [...contributorMap.values()]
   .sort((a, b) => b.versions.length - a.versions.length || a.name.localeCompare(b.name));
 
 // Artwork in use: pictures attached to poems and projects, gathered
-// here with creators and licences. The site doodles are artwork too:
-// generated in code by Prabin Panta, credited on every page they mark.
+// here with creators and licences.
 interface ArtEntry {
   key: string;
   title: string;
@@ -79,7 +80,7 @@ const artEntries: ArtEntry[] = [
       image: poem.data.image,
       imageAlt: poem.data.imageAlt ?? poem.data.artTitle ?? 'Picture for this poem',
       usedLabel: poemLabel(poem),
-      href: `/poems/${poem.id}/`,
+      href: poemHref(poem, collections),
     })),
   ...projects
     .filter((project) => project.data.image || project.data.artCreator)
@@ -143,22 +144,9 @@ const artEntries: ArtEntry[] = [
       <h2 id="artwork-title">Artwork in use</h2>
       <p class="section-intro">
         Every picture on the site is credited where it appears. This list gathers
-        them with their creators and licences, including the doodles drawn in code.
+        them with their creators and licences.
       </p>
       <ul class="artwork-list">
-        <li class="artwork-row">
-          <span class="artwork-thumb">
-            <Scribble seed="site-doodles" branches={3} />
-          </span>
-          <span class="artwork-main">
-            <span class="artwork-title">Scribbles, route lines, and tree guides</span>
-            <span class="artwork-creator">By Prabin Panta, generated in code</span>
-            <span class="artwork-used">Used across this site</span>
-          </span>
-          <span class="artwork-licence">
-            Licence: <LicenceNote id="doodles-licence" />
-          </span>
-        </li>
         {
           artEntries.map((entry) => (
             <li class="artwork-row">
@@ -173,7 +161,11 @@ const artEntries: ArtEntry[] = [
                 />
               ) : (
                 <span class="artwork-thumb">
-                  <Scribble seed={entry.key} branches={0} />
+                  <ContributorAvatar
+                    seed={entry.key}
+                    label={entry.title}
+                    variant={entry.key.startsWith('poem-') ? 'sunset' : 'beam'}
+                  />
                 </span>
               )}
               <span class="artwork-main">
@@ -269,15 +261,7 @@ const artEntries: ArtEntry[] = [
 
     h1 {
       margin: 0;
-      font-size: clamp(2.4rem, 7vw, 3.8rem);
-    }
-
-    .lede {
-      margin: 1rem 0 2.5rem;
-      color: var(--muted);
-      font-size: 1.1rem;
-      max-width: 42rem;
-      text-wrap: pretty;
+      font-size: var(--fs-h1);
     }
 
     .creators {
@@ -290,10 +274,8 @@ const artEntries: ArtEntry[] = [
       display: flex;
       align-items: center;
       gap: 1.1rem;
-      padding: 1.25rem;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--surface);
+      padding: 1.25rem 0;
+      border-top: 1px solid var(--line);
       min-width: 0;
     }
 
@@ -304,7 +286,7 @@ const artEntries: ArtEntry[] = [
 
     .creator-text h2 {
       margin: 0 0 0.4rem;
-      font-size: 1.45rem;
+      font-size: var(--fs-h3);
     }
 
     .creator-text p {
@@ -321,7 +303,7 @@ const artEntries: ArtEntry[] = [
 
     section h2 {
       margin: 0 0 1.25rem;
-      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      font-size: var(--fs-h2);
     }
 
     .section-intro {

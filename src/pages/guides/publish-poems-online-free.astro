@@ -57,11 +57,11 @@ import ScribbleDivider from '../../components/ScribbleDivider.astro';
       form with two environment variables.
     </p>
     <p class="section-text">
-      A working example of the model at book length is{' '}
-      <a href="/collections/graveyard-of-words/">Graveyard of Words</a> on this site: fifty
-      poems in ten chapters, written as a book, published open when no
-      publisher took it, free in the browser and as a typeset PDF and
-      EPUB download.
+      A working example of the model at book length is the collection
+      published on this site under <a href="/poems#collections">Poems and
+      collections</a>: fifty poems in ten chapters, written as a book,
+      published open when no publisher took it, free in the browser and
+      as a typeset PDF and EPUB download.
     </p>
 
     <h2>Prefer it done for you?</h2>
@@ -84,18 +84,12 @@ import ScribbleDivider from '../../components/ScribbleDivider.astro';
 
     h1 {
       margin: 0;
-      font-size: clamp(2.2rem, 6vw, 3.4rem);
+      font-size: var(--fs-h1);
     }
 
     h2 {
       margin-top: 2.5rem;
       font-size: 1.6rem;
-    }
-
-    .lede {
-      max-width: 42rem;
-      margin-top: 1.25rem;
-      font-size: 1.15rem;
     }
 
     .section-text {

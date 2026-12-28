@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PoemArticle from '../../../components/PoemArticle.astro';
+import {
+  getPublishedPoems,
+  getPublishedVersions,
+  getPublishedCollections,
+  collectionPoems,
+  poemNav,
+  poemHref,
+  poemLabel,
+  poemSegment,
+  poemFirstLine,
+  formatDate,
+  type Poem,
+  type PoemCollection,
+} from '../../../lib/content';
+import { countDescendants, displayTreeOf, poemKey } from '../../../lib/tree';
+import { poemIconDataUri } from '../../../lib/social';
+
+// Poems inside a collection live at /collections/<collection>/<poem>/.
+// Standalone poems keep /poems/<id>/ (see src/pages/poems/[slug].astro).
+export async function getStaticPaths() {
+  const collections = await getPublishedCollections();
+  const poems = await getPublishedPoems();
+  return collections.flatMap((collection) =>
+    collectionPoems(collection, poems).map((poem) => ({
+      params: { slug: collection.id, poem: poemSegment(poem.id) },
+      props: { poem, collection },
+    })),
+  );
+}
+
+interface Props {
+  poem: Poem;
+  collection: PoemCollection;
+}
+
+const { poem, collection } = Astro.props;
+const allPoems = await getPublishedPoems();
+const versions = await getPublishedVersions();
+const collections = await getPublishedCollections();
+const nav = poemNav(poem, allPoems, collections);
+const treeNodes = displayTreeOf(poemKey(poem.id), allPoems, versions);
+const versionCount = countDescendants(poemKey(poem.id), versions);
+
+const title = poem.data.title?.trim();
+const pageTitle = title
+  ? `${title} | Prabin Panta`
+  : poem.data.date
+    ? `Poem from ${formatDate(poem.data.date)} | Prabin Panta`
+    : `${poemLabel(poem).slice(0, 60)} | Prabin Panta`;
+const description = poemFirstLine(poem.data.body);
+
+const navLink = (target: Poem | null, label: string) =>
+  target ? { href: poemHref(target, collections), label, title: poemLabel(target) } : null;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  ogType="article"
+  ogImage={`/collections/${collection.id}/${poemSegment(poem.id)}/og.png`}
+  ogImageAlt={`Social preview for “${poemLabel(poem)}” from ${collection.data.title}, by Nefas Dei`}
+  faviconHref={poemIconDataUri(poem.id, versionCount)}
+>
+  <PoemArticle
+    poem={poem}
+    collection={collection}
+    prev={navLink(nav.prev, 'Previous')}
+    next={navLink(nav.next, 'Next')}
+    up={{ href: `/collections/${collection.id}/`, label: 'Contents', title: collection.data.title }}
+    posterHref={`/collections/${collection.id}/${poemSegment(poem.id)}/poster.png`}
+    treeNodes={treeNodes}
+    versionCount={versionCount}
+  />
+</BaseLayout>

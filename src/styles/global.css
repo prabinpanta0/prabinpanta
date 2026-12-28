@@ -14,7 +14,8 @@
   --about: #c7a56c;
   --line: rgb(233 232 223 / 0.18);
   --focus: #e9c46a;
-  --diff-add-bg: rgb(212 123 96 / 0.3);
+  --diff-add-bg: rgb(63 185 80 / 0.16);
+  --diff-del-bg: rgb(248 81 73 / 0.16);
   --danger: #ff9a8a;
   --success: #a8c69a;
 }
@@ -31,13 +32,46 @@
   --about: #8a6d33;
   --line: rgb(21 27 27 / 0.18);
   --focus: #8c4a2f;
-  --diff-add-bg: rgb(212 123 96 / 0.38);
+  --diff-add-bg: rgb(26 127 55 / 0.14);
+  --diff-del-bg: rgb(207 34 46 / 0.12);
   --danger: #b3261e;
   --success: #3f6b3a;
 }
 
+/* One type scale and one spacing rhythm for every page. Pages use
+   these tokens instead of inventing their own clamp() sizes, which
+   is what made headings jump between pages. */
+:root {
+  --fs-display: clamp(2.6rem, 6vw, 3.6rem);
+  --fs-h1: clamp(2.2rem, 5vw, 3.1rem);
+  --fs-h2: clamp(1.55rem, 3vw, 2.05rem);
+  --fs-h3: 1.35rem;
+  --fs-poem-title: clamp(1.9rem, 5vw, 2.6rem);
+  --fs-poem: 1.125rem;
+  --fs-lede: 1.12rem;
+  --fs-small: 0.95rem;
+  --fs-meta: 0.9rem;
+  --space-section: 3.5rem;
+  --measure: 42rem;
+}
+
+/* Shared page intro paragraph: same size, measure, and colour on
+   every page, so pages feel like one site at a glance. */
+.lede {
+  margin: 1rem 0 2rem;
+  color: var(--muted);
+  font-size: var(--fs-lede);
+  line-height: 1.65;
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
 html {
   scroll-behavior: smooth;
+  /* Reserve scrollbar space on every page: without this, pages of
+     different heights gain/lose the scrollbar on navigation and the
+     centred layout visibly jumps wider/narrower (reads as zoom). */
+  scrollbar-gutter: stable;
 }
 
 *,
@@ -56,7 +90,6 @@ body {
   overflow-x: clip;
   touch-action: manipulation;
   -webkit-tap-highlight-color: rgb(127 127 127 / 0.18);
-  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .serif {
@@ -69,11 +102,13 @@ body {
 }
 
 /* The one poem type treatment, used on homepage, poem pages and version
-   pages alike, in both themes. */
+   pages alike, in both themes. Sized from the shared scale now (one
+   step above body text for reading comfort), not a private clamp,
+   so the reader feels like the rest of the site. */
 .poem-text {
   font-family: 'Literata', Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.1875rem, 2.2vw, 1.3125rem);
-  line-height: 1.85;
+  font-size: var(--fs-poem);
+  line-height: 1.8;
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
@@ -83,6 +118,15 @@ body {
   color: inherit;
   border-radius: 2px;
   padding: 0 0.12em;
+}
+
+.poem-text del.diff-del {
+  background: var(--diff-del-bg);
+  color: var(--muted);
+  border-radius: 2px;
+  padding: 0 0.12em;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
 h1,

@@ -26,6 +26,7 @@
     "css-what": "^8.1.0"
   },
   "devDependencies": {
-    "@dodopayments/opencode-plugin": "^0.8.0"
+    "@dodopayments/opencode-plugin": "^0.8.0",
+    "sharp": "^0.35.6"
   }
 }

@@ -1,8 +1,10 @@
 import {
   POEM_AUTHOR,
+  poemHref,
   poemLabel,
   versionLabel,
   type Poem,
+  type PoemCollection,
   type Version,
 } from './content';
 import { diffLines, formatDiffSummary } from './diff';
@@ -75,8 +77,9 @@ function summaryFor(
   version: Version,
   poemMap: Map<string, Poem>,
   versionMap: Map<string, Version>,
+  collections: PoemCollection[] = [],
 ): string {
-  const parent = parentInfoOf(version, poemMap, versionMap);
+  const parent = parentInfoOf(version, poemMap, versionMap, collections);
   const parentBody =
     parent?.kind === 'poem'
       ? poemMap.get(parent.slug)?.data.body
@@ -92,8 +95,9 @@ function parentAuthorOf(
   version: Version,
   poemMap: Map<string, Poem>,
   versionMap: Map<string, Version>,
+  collections: PoemCollection[] = [],
 ): string {
-  return parentInfoOf(version, poemMap, versionMap)?.author ?? POEM_AUTHOR;
+  return parentInfoOf(version, poemMap, versionMap, collections)?.author ?? POEM_AUTHOR;
 }
 
 // Descendants with a "+added −removed" summary against each parent.
@@ -101,12 +105,13 @@ export function displayItemsOf(
   root: NodeKey,
   poems: Poem[],
   versions: Version[],
+  collections: PoemCollection[] = [],
 ): DisplayTreeItem[] {
   const poemMap = new Map(poems.map((poem) => [poem.id, poem]));
   const versionMap = new Map(versions.map((version) => [version.id, version]));
   return descendantsOf(root, versions).map((item) => ({
     ...item,
-    summary: summaryFor(item.version, poemMap, versionMap),
+    summary: summaryFor(item.version, poemMap, versionMap, collections),
   }));
 }
 
@@ -119,7 +124,7 @@ export interface DisplayNode {
 
 // Nested tree for GitHub-style rendering: direct forks at the top level,
 // forks of forks nested beneath their parent version.
-export function displayTreeOf(root: NodeKey, poems: Poem[], versions: Version[]): DisplayNode[] {
+export function displayTreeOf(root: NodeKey, poems: Poem[], versions: Version[], collections: PoemCollection[] = []): DisplayNode[] {
   const poemMap = new Map(poems.map((poem) => [poem.id, poem]));
   const versionMap = new Map(versions.map((version) => [version.id, version]));
   const byParent = childrenMap(versions);
@@ -128,8 +133,8 @@ export function displayTreeOf(root: NodeKey, poems: Poem[], versions: Version[])
       .filter((child) => !seen.has(versionKey(child.id)))
       .map((child) => ({
         version: child,
-        summary: summaryFor(child, poemMap, versionMap),
-        parentAuthor: parentAuthorOf(child, poemMap, versionMap),
+        summary: summaryFor(child, poemMap, versionMap, collections),
+        parentAuthor: parentAuthorOf(child, poemMap, versionMap, collections),
         children: build(versionKey(child.id), new Set([...seen, versionKey(child.id)])),
       }));
   return build(root, new Set([root]));
@@ -148,6 +153,7 @@ export function parentInfoOf(
   version: Version,
   poems: Map<string, Poem>,
   versionsById: Map<string, Version>,
+  collections: PoemCollection[] = [],
 ): ParentInfo | null {
   const parentVersionSlug = version.data.parentVersion?.trim();
   if (parentVersionSlug) {
@@ -169,7 +175,7 @@ export function parentInfoOf(
     slug: poemSlug,
     label: poemLabel(poem),
     author: POEM_AUTHOR,
-    href: `/poems/${poemSlug}/`,
+    href: poemHref(poem, collections),
   };
 }
 

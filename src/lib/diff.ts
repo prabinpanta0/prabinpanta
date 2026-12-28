@@ -80,6 +80,26 @@ export function escapeHtml(text: string): string {
     .replaceAll("'", '&#39;');
 }
 
+// Unified inline HTML for reading a version on the poem itself:
+// unchanged lines plain, added/changed lines in <mark class="diff-add">,
+// removed lines struck through in <del class="diff-del">, all in
+// parent-to-version order so the change reads inside the poem.
+export function inlineDiffHtml(segments: DiffLine[]): string {
+  return segments
+    .map((line) => {
+      if (line.type === 'add') {
+        return line.text.trim() ? `<mark class="diff-add">${escapeHtml(line.text)}</mark>` : '';
+      }
+      if (line.type === 'remove') {
+        return line.text.trim()
+          ? `<del class="diff-del">${escapeHtml(line.text)}</del>`
+          : `<del class="diff-del">&nbsp;</del>`;
+      }
+      return escapeHtml(line.text);
+    })
+    .join('\n');
+}
+
 // HTML for the version's own text: unchanged lines plain, added/changed
 // lines wrapped in <mark>. Removed lines are listed separately by the
 // page, so they never appear as part of the version body.

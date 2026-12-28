@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ScribbleDivider from '../../components/ScribbleDivider.astro';
+import ContributorAvatar from '../../components/ContributorAvatar.astro';
 import {
   getPublishedCollections,
   getPublishedPoems,
   collectionPoems,
+  chaptersFor,
+  poemHref,
   poemLabel,
   type Poem,
   type PoemCollection,
@@ -16,24 +19,13 @@ export async function getStaticPaths() {
   const poems = await getPublishedPoems();
   return collections.map((collection) => {
     const items = collectionPoems(collection, poems);
-    const size = Math.max(1, Math.floor(collection.data.chapterSize ?? 0));
-    const chapters: { label: string; poems: Poem[] }[] = [];
-    if (collection.data.chapterSize && collection.data.chapterSize > 0) {
-      for (let i = 0; i < items.length; i += size) {
-        chapters.push({
-          label: `0.${String(chapters.length + 1).padStart(2, '0')}`,
-          poems: items.slice(i, i + size),
-        });
-      }
-    } else if (items.length > 0) {
-      chapters.push({ label: '', poems: items });
-    }
     return {
       params: { slug: collection.id },
       props: {
         collection,
         items,
-        chapters,
+        chapters: chaptersFor(collection, items),
+        collections,
         others: collections.filter((other) => other.id !== collection.id),
       },
     };
@@ -44,10 +36,11 @@ interface Props {
   collection: PoemCollection;
   items: Poem[];
   chapters: { label: string; poems: Poem[] }[];
+  collections: PoemCollection[];
   others: PoemCollection[];
 }
 
-const { collection, items, chapters, others } = Astro.props;
+const { collection, items, chapters, collections, others } = Astro.props;
 const title = collection.data.title;
 const rssUrl = `/collections/${collection.id}/rss.xml`;
 const description = collection.data.description?.trim() || `${title}: a collection of poems by Prabin Panta.`;
@@ -55,10 +48,11 @@ const introParagraphs = (collection.data.intro ?? '')
   .split(/\n\s*\n/)
   .map((part) => part.trim())
   .filter(Boolean);
-const pdf = collection.data.pdf?.trim();
-const epub = collection.data.epub?.trim();
 const patreonUrl = site.patreonUrl?.trim();
-const hasDownload = Boolean(pdf || epub);
+// Downloads are generated at build time from the current poems.
+const pdf = `/downloads/${collection.id}.pdf`;
+const epub = `/downloads/${collection.id}.epub`;
+const hasDownload = items.length > 0;
 ---
 
 <BaseLayout
@@ -66,10 +60,17 @@ const hasDownload = Boolean(pdf || epub);
   description={description}
   rssHref={rssUrl}
   rssTitle={`${title} | Prabin Panta`}
+  ogImage={`/collections/${collection.id}/og.png`}
+  ogImageAlt={`Social preview for the collection ${title} by Nefas Dei`}
 >
   <div class="page">
     <p class="back-link"><a href="/poems#collections">All poems and collections</a></p>
-    <h1>{title}</h1>
+    <h1>
+      <span class="title-icon">
+        <ContributorAvatar seed={collection.id} label={title} variant="marble" />
+      </span>
+      {title}
+    </h1>
     {description ? <p class="lede">{description}</p> : null}
 
     {
@@ -82,14 +83,9 @@ const hasDownload = Boolean(pdf || epub);
       hasDownload ? (
         <p class="section-text">
           Prefer one file?{' '}
-          {pdf ? (
-            <a href={pdf}>Download the whole collection as a PDF</a>
-          ) : null}
-          {pdf && epub ? ' or ' : null}
-          {epub ? (
-            <a href={epub}>an EPUB for your ereader</a>
-          ) : null}
-          {', typeset as a small book. '}
+          <a href={pdf}>Download the whole collection as a PDF</a> or{' '}
+          <a href={epub}>an EPUB for your ereader</a>
+          {', typeset as a small book and rebuilt from the current poems on every update. '}
           The files are free, always, under CC BY-SA 4.0. If the poems are
           worth something to you, support keeps them free for everyone else.
           {patreonUrl ? (
@@ -113,7 +109,7 @@ const hasDownload = Boolean(pdf || epub);
             <ol class="toc" start={items.indexOf(chapter.poems[0]) + 1}>
               {chapter.poems.map((poem) => (
                 <li>
-                  <a class="serif" href={`/poems/${poem.id}/`}>{poemLabel(poem)}</a>
+                  <a class="serif" href={poemHref(poem, collections)}>{poemLabel(poem)}</a>
                 </li>
               ))}
             </ol>
@@ -157,15 +153,19 @@ const hasDownload = Boolean(pdf || epub);
     }
 
     h1 {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
       margin: 0;
-      font-size: clamp(2.4rem, 7vw, 3.8rem);
+      font-size: var(--fs-h1);
     }
 
-    .lede {
-      max-width: 42rem;
-      margin-top: 1.25rem;
-      font-size: 1.15rem;
-      text-wrap: pretty;
+    .title-icon {
+      display: block;
+      flex: none;
+      width: 3rem;
+      min-width: 0;
+      margin-top: 0.1rem;
     }
 
     .section-text {

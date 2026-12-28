@@ -1,0 +1,546 @@
+---
+import ScribbleDivider from './ScribbleDivider.astro';
+import LicenceNote from './LicenceNote.astro';
+import VersionTree from './VersionTree.astro';
+import GitFork from '@lucide/astro/icons/git-fork';
+import Link2 from '@lucide/astro/icons/link';
+import Download from '@lucide/astro/icons/download';
+import ContributorAvatar from './ContributorAvatar.astro';
+import ForkEditor from './ForkEditor.svelte';
+import ReadingProgress from './ReadingProgress.astro';
+import {
+  POEM_AUTHOR,
+  poemLabel,
+  formatDate,
+  type Poem,
+  type PoemCollection,
+} from '../lib/content';
+import type { DisplayNode } from '../lib/tree';
+import site from '../data/site.json';
+
+interface NavLink {
+  href: string;
+  label: string;
+  title: string;
+}
+
+interface Props {
+  poem: Poem;
+  collection: PoemCollection | null;
+  // One contextual neighbour pair only: previous/next inside the
+  // collection when the poem has one, otherwise older/newer overall.
+  prev: NavLink | null;
+  next: NavLink | null;
+  up: NavLink;
+  // Portrait poster PNG for the export preview/download.
+  posterHref: string;
+  treeNodes: DisplayNode[];
+  versionCount: number;
+}
+
+const { poem, collection, prev, next, up, posterHref, treeNodes, versionCount } = Astro.props;
+const posterStoryHref = posterHref.replace('/poster.png', '/poster-story.png');
+const posterSquareHref = posterHref.replace('/poster.png', '/poster-square.png');
+const title = poem.data.title?.trim();
+const isoDate = poem.data.date?.toISOString().slice(0, 10);
+---
+
+<ReadingProgress />
+<article class="poem-article">
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumbs">
+      <li><a href="/poems">Poems</a></li>
+      {
+        collection ? (
+          <>
+            <li aria-hidden="true" class="crumb-sep">/</li>
+            <li><a href={`/collections/${collection.id}/`}>{collection.data.title}</a></li>
+          </>
+        ) : null
+      }
+      <li aria-hidden="true" class="crumb-sep">/</li>
+      <li><span aria-current="page">{title || poemLabel(poem)}</span></li>
+    </ol>
+  </nav>
+
+  {title ? <h1>{title}</h1> : <h1 class="visually-hidden">{poem.data.date ? `Poem from ${formatDate(poem.data.date)}` : poemLabel(poem)}</h1>}
+
+  <div class="poem-head-row">
+    {
+      poem.data.date ? (
+        <p class="poem-date mono">
+          <time datetime={isoDate}>{formatDate(poem.data.date)}</time>
+        </p>
+      ) : null
+    }
+    <span class="head-actions">
+      <span class="head-avatar">
+        <ContributorAvatar seed={poem.id} label={poemLabel(poem)} variant="sunset" />
+      </span>
+      {
+        versionCount > 0 ? (
+          <span class="version-chip" title={`${versionCount} published ${versionCount === 1 ? 'version' : 'versions'}`}>
+            <span aria-hidden="true"><GitFork size={15} /></span> {versionCount}
+          </span>
+        ) : null
+      }
+      <button type="button" class="copy-link-btn" id="copy-link-btn">
+        <span aria-hidden="true"><Link2 size={16} /></span>
+        <span id="copy-link-label">Copy link</span>
+      </button>
+      <button type="button" class="copy-link-btn" id="export-btn">
+        <span aria-hidden="true"><Download size={16} /></span>
+        <span>Export image</span>
+      </button>
+    </span>
+  </div>
+
+  <dialog class="poster-dialog" id="poster-dialog" aria-labelledby="poster-dialog-title">
+    <h2 id="poster-dialog-title">Poem poster preview</h2>
+    <div class="poster-formats" role="group" aria-label="Poster size">
+      <button type="button" class="copy-link-btn poster-format-btn" data-poster-src={posterHref} aria-pressed="true">Post 4:5</button>
+      <button type="button" class="copy-link-btn poster-format-btn" data-poster-src={posterStoryHref} aria-pressed="false">Story 9:16</button>
+      <button type="button" class="copy-link-btn poster-format-btn" data-poster-src={posterSquareHref} aria-pressed="false">Square 1:1</button>
+    </div>
+    <img class="poster-preview" id="poster-img" src={posterHref} alt={`Portrait poster of “${poemLabel(poem)}”`} width="540" height="675" />
+    <p class="poster-actions">
+      <a class="poster-download" id="poster-download-link" href={posterHref} download>
+        <span aria-hidden="true"><Download size={16} /></span> Download PNG
+      </a>
+      <button type="button" class="copy-link-btn" id="poster-close-btn">Close preview</button>
+    </p>
+  </dialog>
+
+  {
+    poem.data.image ? (
+      <figure class="poem-art">
+        <img
+          src={poem.data.image}
+          alt={poem.data.imageAlt ?? poem.data.artTitle ?? 'Picture for this poem'}
+          width={poem.data.imageWidth ?? 1200}
+          height={poem.data.imageHeight ?? 800}
+          loading="lazy"
+        />
+        <figcaption>
+          <span>
+            {poem.data.artTitle?.trim() || 'Artwork for this poem'}
+            {poem.data.artCreator?.trim() ? ` by ${poem.data.artCreator.trim()}` : ''}
+          </span>
+          {poem.data.artLicence?.trim() ? (
+            <span>
+              Licence:{' '}
+              {poem.data.artLicence.includes('BY-SA') ? (
+                <LicenceNote id="poem-art-licence" />
+              ) : (
+                poem.data.artLicence
+              )}
+            </span>
+          ) : null}
+          <a href="/credits#artwork">Artwork credits</a>
+        </figcaption>
+      </figure>
+    ) : null
+  }
+
+  <!-- The poem is read here and edited here: ForkEditor renders the
+       body exactly as stored, then swaps it for an editable copy in
+       place when the reader chooses "Make it yours". -->
+  <ForkEditor
+    parentLabel={poemLabel(poem)}
+    parentAuthor={POEM_AUTHOR}
+    parentPoemSlug={poem.id}
+    parentBody={poem.data.body}
+    recipientEmail={site.email}
+    client:load
+  />
+
+  <ScribbleDivider />
+
+  <p class="poem-licence">This poem is licensed under <LicenceNote id="poem-licence" />. Hover or focus the licence to see what it allows.</p>
+
+  <section class="tree-section" id="versions" aria-labelledby="versions-title">
+    <h2 id="versions-title" class="tree-title">
+      <span class="tree-title-icon" aria-hidden="true"><GitFork size={20} /></span> Versions of this poem
+    </h2>
+    {
+      treeNodes.length > 0 ? (
+        <VersionTree nodes={treeNodes} />
+      ) : (
+        <p class="empty-note">
+          No versions yet. This poem is a single line : be the first to fork it above.
+        </p>
+      )
+    }
+  </section>
+
+  <nav class="poem-nav" aria-label="Poem navigation">
+    {
+      prev ? (
+        <a class="poem-nav-link" href={prev.href}>
+          <span class="poem-nav-label">{prev.label}</span>
+          <span class="poem-nav-title">{prev.title}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    <a class="poem-nav-link poem-nav-up" href={up.href}>
+      <span class="poem-nav-label">{up.label}</span>
+      <span class="poem-nav-title">{up.title}</span>
+    </a>
+    {
+      next ? (
+        <a class="poem-nav-link poem-nav-next" href={next.href}>
+          <span class="poem-nav-label">{next.label}</span>
+          <span class="poem-nav-title">{next.title}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+  </nav>
+</article>
+
+<script is:inline define:vars={{ prevHref: prev?.href, nextHref: next?.href }}>
+  // Reader shortcuts: arrow keys move between poems. Ignored while
+  // typing in the fork editor or with modifiers held.
+  document.addEventListener('keydown', function (event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    var target = event.target;
+    if (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement ||
+      (target instanceof HTMLElement && target.isContentEditable)
+    )
+      return;
+    if (event.key === 'ArrowLeft' && prevHref) window.location.href = prevHref;
+    if (event.key === 'ArrowRight' && nextHref) window.location.href = nextHref;
+  });
+
+  var exportBtn = document.getElementById('export-btn');
+  var posterDialog = document.getElementById('poster-dialog');
+  if (exportBtn && posterDialog instanceof HTMLDialogElement) {
+    // Lock background scroll while the preview is open, so wheel
+    // and touch only ever scroll the dialog itself.
+    posterDialog.addEventListener('close', function () {
+      document.documentElement.style.overflow = '';
+    });
+    exportBtn.addEventListener('click', function () {
+      document.documentElement.style.overflow = 'hidden';
+      posterDialog.showModal();
+    });
+    var posterCloseBtn = document.getElementById('poster-close-btn');
+    if (posterCloseBtn) {
+      posterCloseBtn.addEventListener('click', function () {
+        posterDialog.close();
+      });
+    }
+    var posterImg = document.getElementById('poster-img');
+    var posterDownload = document.getElementById('poster-download-link');
+    var formatBtns = posterDialog.querySelectorAll('.poster-format-btn');
+    formatBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var src = btn.getAttribute('data-poster-src');
+        if (!src) return;
+        formatBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        if (posterImg instanceof HTMLImageElement) posterImg.src = src;
+        if (posterDownload instanceof HTMLAnchorElement) posterDownload.href = src;
+      });
+    });
+  }
+
+  var copyBtn = document.getElementById('copy-link-btn');
+  var copyLabel = document.getElementById('copy-link-label');
+  if (copyBtn && copyLabel) {
+    copyBtn.addEventListener('click', function () {
+      var done = function () {
+        copyLabel.textContent = 'Copied';
+        setTimeout(function () {
+          copyLabel.textContent = 'Copy link';
+        }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).then(done, done);
+      } else {
+        done();
+      }
+    });
+  }
+</script>
+
+<style>
+  /* Same page pattern as every other page (76rem container, same
+     padding, content left-aligned in the shared measure), so the
+     reader opens like a Poems or Work page instead of a centred
+     one-off column with its own type size. */
+  .poem-article {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem 4rem;
+    min-width: 0;
+  }
+
+  .poem-article > * {
+    max-width: 44rem;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.45rem;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .breadcrumbs a,
+  .breadcrumbs span[aria-current] {
+    display: block;
+    padding: 0.45rem 0;
+    overflow-wrap: break-word;
+  }
+
+  .poem-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .poem-date {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: none;
+  }
+
+  .head-avatar {
+    display: block;
+    width: 2.75rem;
+    min-width: 0;
+  }
+
+  .poster-dialog {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--fg);
+    padding: 1.25rem;
+    max-width: min(92vw, 34rem);
+    max-height: 92dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .poster-formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+  }
+
+  .poster-format-btn[aria-pressed='true'] {
+    border-color: var(--fg);
+    font-weight: 700;
+  }
+
+  .poster-dialog::backdrop {
+    background: rgb(0 0 0 / 0.65);
+  }
+
+  .poster-dialog h2 {
+    margin: 0 0 1rem;
+    font-size: var(--fs-h3);
+  }
+
+  .poster-preview {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .poster-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin: 1.1rem 0 0;
+  }
+
+  .poster-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .poster-download:hover {
+    border-color: var(--muted);
+  }
+
+  .version-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: var(--fs-meta);
+    font-weight: 600;
+  }
+
+  .copy-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .copy-link-btn:hover {
+    border-color: var(--muted);
+  }
+
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: var(--fs-h1);
+  }
+
+  .poem-art {
+    margin: 0 auto 2.75rem;
+    max-width: 34rem;
+  }
+
+  .poem-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  .poem-art figcaption {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.8rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .poem-art figcaption a {
+    justify-self: start;
+    padding: 0.3rem 0;
+  }
+
+  .poem-licence {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .tree-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tree-title-icon {
+    display: inline-flex;
+    color: var(--words);
+  }
+
+  .tree-section {
+    margin-top: 2.25rem;
+  }
+
+  .tree-section h2 {
+    margin: 0 0 1.25rem;
+    font-size: var(--fs-h3);
+  }
+
+  .empty-note {
+    color: var(--muted);
+    min-width: 0;
+  }
+
+  .poem-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .poem-nav-link {
+    display: block;
+    min-height: 2.75rem;
+    padding: 0.4rem 0;
+    font-weight: 500;
+    min-width: 0;
+    text-decoration: none;
+  }
+
+  .poem-nav-link:hover .poem-nav-title {
+    text-decoration-thickness: 2px;
+  }
+
+  .poem-nav-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  .poem-nav-title {
+    display: block;
+    margin-top: 0.15rem;
+    overflow-wrap: break-word;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .poem-nav-next {
+    text-align: right;
+  }
+
+  .poem-nav-up {
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    .poem-article {
+      padding: 1.75rem 2rem 4rem;
+    }
+  }
+</style>
