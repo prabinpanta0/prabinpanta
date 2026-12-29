@@ -24,11 +24,24 @@ function poemDateValue(poem: Poem): number {
 }
 
 // Published poems, newest first. Drafts never reach the site.
+// A poem with an explicit date is a dated poem and always ranks
+// above undated ones: the file-name date on an undated poem is when
+// it was added, not a publication date to compete with real dates.
+// Undated poems then fall back to the file-name date (see
+// poemDateValue), so recent additions still surface at the top of
+// the undated group.
 export async function getPublishedPoems(): Promise<Poem[]> {
   const poems = await getCollection('poems', ({ data }) => !data.draft);
-  return poems.sort(
-    (a, b) => poemDateValue(b) - poemDateValue(a) || b.id.localeCompare(a.id),
-  );
+  return poems.sort((a, b) => {
+    const ad = a.data.date?.valueOf();
+    const bd = b.data.date?.valueOf();
+    if (ad !== undefined && bd !== undefined) {
+      return bd - ad || b.id.localeCompare(a.id);
+    }
+    if (ad !== undefined) return -1;
+    if (bd !== undefined) return 1;
+    return poemDateValue(b) - poemDateValue(a) || b.id.localeCompare(a.id);
+  });
 }
 
 // Published collections (books/series) in file order.

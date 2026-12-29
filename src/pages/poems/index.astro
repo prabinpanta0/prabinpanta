@@ -14,6 +14,7 @@ import {
   formatDate,
 } from '../../lib/content';
 import { countDescendants, poemKey } from '../../lib/tree';
+import Dices from '@lucide/astro/icons/dices';
 
 const poems = await getPublishedPoems();
 const versions = await getPublishedVersions();
@@ -30,6 +31,7 @@ const collectionRows = collections
   })
   .filter((row) => row.count > 0);
 const standalonePoems = poems.filter((poem) => !collectionOfPoem(poem, collections));
+const allPoemHrefs = poems.map((poem) => poemHref(poem, collections));
 const searchableCount = collectionRows.length + standalonePoems.length;
 ---
 
@@ -41,6 +43,16 @@ const searchableCount = collectionRows.length + standalonePoems.length;
       collections in reading order. Poems outside a collection are listed
       below, newest first, with their published version counts.
     </p>
+
+    {
+      allPoemHrefs.length > 1 ? (
+        <p class="random-row">
+          <a id="random-poem-link" href={allPoemHrefs[0]}>
+            <span aria-hidden="true"><Dices size={16} /></span> Random poem
+          </a>
+        </p>
+      ) : null
+    }
 
     {
       searchableCount > 8 ? (
@@ -134,6 +146,19 @@ const searchableCount = collectionRows.length + standalonePoems.length;
     }
   </div>
 
+  <script is:inline define:vars={{ allPoemHrefs }}>
+    (function () {
+      var randomLink = document.getElementById('random-poem-link');
+      if (randomLink instanceof HTMLAnchorElement && allPoemHrefs.length > 1) {
+        randomLink.addEventListener('click', function (event) {
+          event.preventDefault();
+          var pick = allPoemHrefs[Math.floor(Math.random() * allPoemHrefs.length)];
+          window.location.href = pick;
+        });
+      }
+    })();
+  </script>
+
   <script is:inline>
     (function () {
       var input = document.getElementById('poem-filter');
@@ -160,6 +185,19 @@ const searchableCount = collectionRows.length + standalonePoems.length;
     h1 {
       margin: 0;
       font-size: var(--fs-h1);
+    }
+
+    .random-row {
+      margin: 0 0 1.25rem;
+    }
+
+    .random-row a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.75rem;
+      padding: 0.4rem 0;
+      font-weight: 600;
     }
 
     .filter-row {

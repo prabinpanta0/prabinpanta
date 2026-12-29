@@ -2,30 +2,18 @@
 import '@fontsource/literata/latin-400.css';
 import '@fontsource/literata/latin-400-italic.css';
 import '@fontsource/literata/latin-600.css';
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-500.css';
-import '@fontsource/ibm-plex-sans/latin-600.css';
-import '@fontsource/ibm-plex-mono/latin-400.css';
+// Only Literata is loaded as a webfont (poems and headings). The
+// interface uses the reader's system sans/mono stacks: loading IBM
+// Plex for UI text was a generic template tell and cost four extra
+// font files on every page.
 // Preload the same woff2 files the CSS declares, so first paint
 // already uses the real fonts instead of swapping in late (a late
 // swap visibly resizes text and reads as a zoom on page switch).
 import literata400Url from '@fontsource/literata/files/literata-latin-400-normal.woff2?url';
 import literata400ItalicUrl from '@fontsource/literata/files/literata-latin-400-italic.woff2?url';
 import literata600Url from '@fontsource/literata/files/literata-latin-600-normal.woff2?url';
-import plexSans400Url from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
-import plexSans500Url from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?url';
-import plexSans600Url from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
-import plexMono400Url from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 
-const fontPreloads = [
-  literata400Url,
-  literata400ItalicUrl,
-  literata600Url,
-  plexSans400Url,
-  plexSans500Url,
-  plexSans600Url,
-  plexMono400Url,
-];
+const fontPreloads = [literata400Url, literata400ItalicUrl, literata600Url];
 import '../styles/global.css';
 import site from '../data/site.json';
 import { getSocialLinks } from '../lib/content';
@@ -89,15 +77,23 @@ const patreonUrl = site.patreonUrl?.trim();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#151B1B" />
+    <meta name="theme-color" content="#0F141C" />
     <script is:inline>
       try {
-        if (localStorage.getItem('theme') === 'light') {
-          document.documentElement.dataset.theme = 'light';
-          document
-            .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', '#F3F0E7');
-        }
+        // A stored toggle choice always wins. On a first visit (no
+        // stored choice) follow the browser/OS colour scheme, and
+        // fall back to dark when it reports nothing.
+        var stored = localStorage.getItem('theme');
+        var theme =
+          stored === 'light' || stored === 'dark'
+            ? stored
+            : window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        document.documentElement.dataset.theme = theme;
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', theme === 'light' ? '#F2EFE7' : '#0F141C');
       } catch {}
     </script>
     <title>{title}</title>
@@ -214,7 +210,7 @@ const patreonUrl = site.patreonUrl?.trim();
           if (label) label.textContent = light ? 'Dark theme' : 'Light theme';
           document
             .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', light ? '#F3F0E7' : '#151B1B');
+            ?.setAttribute('content', light ? '#F2EFE7' : '#0F141C');
         }
         button.addEventListener('click', function () {
           var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
@@ -288,16 +284,17 @@ const patreonUrl = site.patreonUrl?.trim();
         align-items: center;
         gap: 0.4rem;
         min-height: 2.75rem;
-        padding: 0.35rem 0.65rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
+        padding: 0.35rem 0.1rem;
+        border: 0;
         background: transparent;
         color: var(--fg);
         font: inherit;
         font-size: 0.88rem;
         font-weight: 500;
         cursor: pointer;
-        transition: border-color 160ms ease, background-color 160ms ease;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.18em;
       }
 
       #theme-toggle svg {
@@ -306,8 +303,7 @@ const patreonUrl = site.patreonUrl?.trim();
       }
 
       #theme-toggle:hover {
-        border-color: var(--muted);
-        background: var(--surface);
+        text-decoration-thickness: 2px;
       }
 
       #theme-toggle .icon-to-light,
@@ -344,7 +340,8 @@ const patreonUrl = site.patreonUrl?.trim();
 
         #theme-toggle {
           margin-left: auto;
-          padding: 0.45rem 0.55rem;
+          padding: 0.45rem 0.1rem;
+          text-decoration: none;
         }
 
         #theme-toggle-label {

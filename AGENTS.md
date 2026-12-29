@@ -230,6 +230,62 @@ requirements record. Follow it before making design or code choices.
   mark (metadata/C2PA block stripped, nothing provenance-related
   remains in the file or generated previews), and poem/version
   favicons are the same blob in a seeded route colour.
+- Stage 16 mobile/poster per Prabin: poem and version header rows
+  wrap instead of overflowing on phones (avatar, version chip, and
+  the two action buttons drop below the date and wrap within
+  themselves at 320px). The three build-time poster sizes are gone:
+  "Share as image" now draws a canvas poster in the browser
+  (`PosterExport.svelte`, one or two columns chosen by the supplied
+  layout logic): portrait 1080x1350 (4:5) by default, with a small
+  icon-only toggle in the preview dialog to landscape 1440x1080
+  (4:3), so no size picker and the dialog only ever takes those two
+  shapes. The nine `/poster*.png` build endpoints and the poster
+  generator in `social.ts` were deleted; old poster URLs 404.
+- Stage 17 reader/homepage pass per Prabin: the poster dialog is a
+  fixed size per orientation and never scrolls (the downloaded PNG
+  carries the resolution; the poster footer attribution (author
+  left, licence and site right) is drawn at a readable 30px with no
+  other text or metadata in the PNG, and the poem's collection name
+  is drawn under the title). Homepage lane subtexts
+  ("Newest poem", "I also build things") and the reader hint beside
+  "Make it yours" are removed. Ordering now ranks poems with an
+  explicit date above undated ones (undated still order by file-name
+  date among themselves), so the dated "Still waiting" (2026-12-25)
+  is the homepage's newest poem instead of an undated collection
+  poem. Reader features added: stanzas are individual blocks with
+  anchors (`#stanza-N`) and a copy-link button, click/Enter/Space on
+  a stanza spotlights it and dims the rest, version pages gain a
+  Reading / Changes / Side by side switch (compare takes the
+  previous text via a new `previousBody` prop), and the poems index
+  gains a Random poem dice link over all published poems.
+- Stage 18 de-templating per Prabin ("the website looking Claude
+  made it"): IBM Plex Sans/Mono webfonts removed entirely (UI text
+  uses the system sans/mono stacks; only Literata remains loaded,
+  for poems and headings), and pill/bordered controls became plain
+  underlined text actions (Copy link, Share as image, theme toggle,
+  version chip, Reading/Changes tabs) with squarer radii elsewhere.
+  Palette deliberately kept: it matches Prabin's own ink-blob
+  artwork colours, so changing it means recolouring his art, which
+  is his call. The hand-drawn wobbly button borders stay.
+- Stage 19 palette rebuild per Prabin (he authorised recolouring
+  the art if it follows colour theory): the old cream/terracotta/
+  sage/brass palette is replaced everywhere (tokens, RouteMap art,
+  poster canvas, OG/thread art, favicons, meta theme-color, and a
+  regenerated `public/preview.png`) by a theory-based scheme: cool
+  analogous teal-blue-indigo family (Systems 174deg, ink 217deg,
+  About 228deg) with split-complementary vermilion Words (11-16deg,
+  beside blue's complement) and amber focus (exact complement).
+  Same hues in both themes, light values are shades tuned to WCAG
+  AA (body 15:1, muted 7.2:1 dark / 5.2:1 light, accents >=4.5:1).
+- Stage 20 theme handling per Prabin: first visits follow the
+  browser/OS `prefers-color-scheme` (a stored toggle choice still
+  wins and is remembered), and the poster canvas now draws in the
+  current site theme instead of always dark (light posters use the
+  paper shades of the same hues). Poster footer attribution spans
+  the fixed page margins and steps its font down until author and
+  licence/link fit with a gap, fixing their overlap in portrait;
+  dialog actions stay on one row at phone widths. Playful-avatars
+  kept as-is per Prabin.
 - The Pages project is now Git-connected (source:
   `prabinpanta0/prabinpanta`, production branch `main`, build command
   `npm run build`, output `dist`), so pushes and Pages CMS commits
@@ -261,12 +317,17 @@ requirements record. Follow it before making design or code choices.
   not decoration; they are visually distinct and occasionally intersect.
 - Not a scrapbook, notebook, paper-slip stack, terminal, or generic blog.
   No hero-plus-card-grid, no gradients, no glass panels.
-- Palette (as proposed): dark ink `#151B1B`, light text `#E9E8DF`, reading
-  paper `#F3F0E7`, Words `#D47B60`, Systems `#8EA9A2`, About `#C7A56C`,
-  secondary text `#929A94`. Note: reading paper is confined to poem pages;
-  the homepage identity is the dark ink surface.
-- Type: Literata (poems/headings), IBM Plex Sans (interface), IBM Plex Mono
-  sparingly for dates/project metadata only.
+- Palette (Stage 19, replaces the originally proposed palette):
+  colour-theory based. Cool analogous family around a blue base
+  (teal Systems, ink blue neutrals, indigo About) with Words as the
+  split-complementary warm accent (vermilion beside blue's
+  complement). Dark: ink `#0F141C`, text `#E7EAF0`, muted `#94A3BC`,
+  Words `#FF6B4A`, Systems `#3DBFB2`, About `#93A7EA`, focus amber
+  `#FFC94D` (exact complement of the blue base). Light theme uses
+  shades of the same hues on reading paper `#F2EFE7`. Every text
+  pair passes WCAG AA. Site default is the dark ink surface.
+- Type: Literata (poems/headings) only as a webfont; interface and
+  metadata use the reader's system sans/mono stacks (Stage 18).
 - Revisions to the supplied mock, to avoid generic template tells:
   - No all-caps eyebrow labels, no `01/02/03` route numbering (routes are
     not a sequence), no middle-dot meta strings, no arrows appended to links.

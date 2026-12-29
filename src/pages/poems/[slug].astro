@@ -67,7 +67,6 @@ const navLink = (target: Poem | null, label: string) =>
     prev={navLink(nav.prev, 'Older poem')}
     next={navLink(nav.next, 'Newer poem')}
     up={{ href: '/poems', label: 'Library', title: 'All poems' }}
-    posterHref={`/poems/${poem.id}/poster.png`}
     treeNodes={treeNodes}
     versionCount={versionCount}
   />

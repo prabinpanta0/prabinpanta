@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import Bird from '@lucide/svelte/icons/bird';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Copy from '@lucide/svelte/icons/copy';
@@ -7,6 +7,7 @@
   import Mail from '@lucide/svelte/icons/mail';
   import X from '@lucide/svelte/icons/x';
   import Eye from '@lucide/svelte/icons/eye';
+  import Link2 from '@lucide/svelte/icons/link-2';
   import { diffLines, diffCounts, highlightedHtml } from '../lib/diff';
 
   interface Props {
@@ -22,6 +23,8 @@
     parentBody: string;
     /** Pre-highlighted HTML for version pages, shown when not editing. */
     displayHtml?: string;
+    /** The previous text, for the side-by-side compare view. */
+    previousBody?: string;
     /** Fallback email address, shown in the email option. */
     recipientEmail: string;
   }
@@ -33,19 +36,22 @@
     parentVersionSlug,
     parentBody,
     displayHtml,
+    previousBody,
     recipientEmail,
   }: Props = $props();
 
-  const editingMadeFrom = parentVersionSlug
-    ? `a version by ${parentAuthor}`
-    : `${parentAuthor}’s poem`;
+  const editingMadeFrom = $derived(
+    parentVersionSlug ? `a version by ${parentAuthor}` : `${parentAuthor}’s poem`,
+  );
 
   let editing = $state(false);
   let showDiff = $state(false);
   let name = $state('');
   let email = $state('');
   let website = $state('');
-  let text = $state(parentBody);
+  // Snapshot semantics on purpose: the editable copy starts from the
+  // parent body as first rendered and must not reset if props change.
+  let text = $state(untrack(() => parentBody));
   let agreed = $state(false);
   let status = $state('');
   let statusKind = $state<'' | 'error' | 'success'>('');
@@ -53,6 +59,42 @@
   let sent = $state(false);
   let copied = $state(false);
   let websiteHoneypot = $state('');
+
+  // Reading views. Versions open on the inline diff; plain poem pages
+  // open on the clean text, split into anchorable stanzas.
+  let viewMode = $state<'clean' | 'changes' | 'compare'>(
+    untrack(() => (displayHtml ? 'changes' : 'clean')),
+  );
+  let spotlight = $state<number | null>(null);
+  let copiedStanza = $state<number | null>(null);
+  let copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const stanzas = $derived(parentBody.trim().split(/\n\s*\n/));
+
+  function toggleSpotlight(index: number) {
+    spotlight = spotlight === index ? null : index;
+  }
+
+  function stanzaKeydown(event: KeyboardEvent, index: number) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      toggleSpotlight(index);
+    }
+  }
+
+  async function copyStanzaLink(index: number) {
+    const url = `${location.origin}${location.pathname}#stanza-${index + 1}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      history.replaceState(null, '', `#stanza-${index + 1}`);
+    }
+    copiedStanza = index;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copiedStanza = null;
+    }, 2000);
+  }
   let textareaEl: HTMLTextAreaElement | undefined = $state(undefined);
 
   const canSend = $derived(
@@ -254,8 +296,7 @@
     <div class="fork-actions">
       <button
         type="button"
-        class="pigeon-btn"
-        class:sent-fly={sent}
+        class="pigeon-btn {sent ? 'sent-fly' : ''}"
         disabled={!canSend}
         onclick={submitFork}
         title="Saves your version as a draft for Prabin's review. It goes live only if approved."
@@ -312,9 +353,7 @@
       sending is unavailable. Back to reading discards this edit.
     </p>
     <p
-      class="fork-status"
-      class:error={statusKind === 'error'}
-      class:success={statusKind === 'success'}
+      class="fork-status {statusKind === 'error' ? 'error' : ''} {statusKind === 'success' ? 'success' : ''}"
       role={statusKind === 'error' ? 'alert' : undefined}
       aria-live="polite"
     >
@@ -322,15 +361,86 @@
     </p>
   {:else}
     {#if displayHtml}
+      <div class="view-switch" role="group" aria-label="How to read this version">
+        <button
+          type="button"
+          aria-pressed={viewMode === 'clean'}
+          onclick={() => (viewMode = 'clean')}
+        >
+          Reading
+        </button>
+        <button
+          type="button"
+          aria-pressed={viewMode === 'changes'}
+          onclick={() => (viewMode = 'changes')}
+        >
+          Changes
+        </button>
+        {#if previousBody}
+          <button
+            type="button"
+            aria-pressed={viewMode === 'compare'}
+            onclick={() => (viewMode = 'compare')}
+          >
+            Side by side
+          </button>
+        {/if}
+      </div>
+    {/if}
+
+    {#if displayHtml && viewMode === 'compare' && previousBody}
+      <div class="compare">
+        <div class="compare-col">
+          <h3>Previous text</h3>
+          <p class="poem-text serif">{previousBody}</p>
+        </div>
+        <div class="compare-col">
+          <h3>This version</h3>
+          <p class="poem-text serif">{parentBody}</p>
+        </div>
+      </div>
+    {:else if displayHtml && viewMode === 'changes'}
       <p class="poem-text serif">{@html displayHtml}</p>
     {:else}
-      <p class="poem-text serif">{parentBody}</p>
+      <div class="stanza-list {spotlight !== null ? 'spotlighting' : ''}">
+        {#each stanzas as stanza, i}
+          <div
+            class="stanza {spotlight === i ? 'spotlit' : ''}"
+            id="stanza-{i + 1}"
+            tabindex="0"
+            role="button"
+            aria-pressed={spotlight === i}
+            aria-label={`Stanza ${i + 1}. ${spotlight === i ? 'Spotlight on. Activate to turn it off.' : 'Activate to spotlight this stanza.'}`}
+            onclick={() => toggleSpotlight(i)}
+            onkeydown={(event) => stanzaKeydown(event, i)}
+          >
+            <p class="poem-text serif stanza-text">{stanza}</p>
+            <button
+              type="button"
+              class="stanza-copy"
+              aria-label={copiedStanza === i
+                ? `Link to stanza ${i + 1} copied`
+                : `Copy link to stanza ${i + 1}`}
+              title="Copy link to this stanza"
+              onclick={(event) => {
+                event.stopPropagation();
+                copyStanzaLink(i);
+              }}
+            >
+              {#if copiedStanza === i}
+                <Check size={15} aria-hidden="true" />
+              {:else}
+                <Link2 size={15} aria-hidden="true" />
+              {/if}
+            </button>
+          </div>
+        {/each}
+      </div>
     {/if}
     <div class="reader-actions">
       <button type="button" class="edit-btn" onclick={startEditing}>
         <Pencil size={16} aria-hidden="true" /> Make it yours
       </button>
-      <span class="reader-hint">Edit a copy right here. Nothing changes unless Prabin approves your version.</span>
     </div>
   {/if}
 </div>
@@ -430,7 +540,7 @@
     min-height: 2.75rem;
     padding: 0.6rem 0.75rem;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 3px;
     background: var(--surface);
     color: var(--fg);
     font: inherit;
@@ -495,9 +605,129 @@
     transform: rotate(0deg);
   }
 
-  .reader-hint {
+  /* Underline tabs, not pills: the active view gets a full-strength
+     underline, the others a transparent one so nothing moves. */
+  .view-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.4rem;
+    margin: 0 0 1.4rem;
+  }
+
+  .view-switch button {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.05rem;
+    border: 0;
+    background: transparent;
     color: var(--muted);
-    font-size: 0.92rem;
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .view-switch button:hover {
+    color: var(--fg);
+  }
+
+  .view-switch button[aria-pressed='true'] {
+    color: var(--fg);
+    font-weight: 600;
+    text-decoration-color: var(--fg);
+  }
+
+  /* Stanzas: each is its own block so it can be linked to and
+     spotlighted. Spacing matches the blank line that used to
+     separate stanzas inside the single pre-wrap paragraph. */
+  .stanza-list {
+    display: grid;
+    gap: 1.8rem;
+  }
+
+  .stanza {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-width: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    scroll-margin-top: 6rem;
+    transition: opacity 220ms ease;
+  }
+
+  .stanza-list.spotlighting .stanza {
+    opacity: 0.3;
+  }
+
+  .stanza-list.spotlighting .stanza.spotlit {
+    opacity: 1;
+  }
+
+  .stanza-text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .stanza-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-top: 0.15rem;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: opacity 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .stanza-copy:hover {
+    border-color: var(--line);
+    color: var(--fg);
+  }
+
+  @media (hover: hover) {
+    .stanza-copy {
+      opacity: 0;
+    }
+    .stanza:hover .stanza-copy,
+    .stanza:focus-within .stanza-copy {
+      opacity: 1;
+    }
+  }
+
+  .compare {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .compare-col {
+    min-width: 0;
+  }
+
+  .compare-col h3 {
+    margin: 0 0 0.8rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .compare-col:first-child {
+    color: var(--muted);
+  }
+
+  @media (min-width: 48rem) {
+    .compare {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
   }
 
   .fork-actions {
@@ -517,7 +747,7 @@
     border: 2px solid var(--fg);
     border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
     background: var(--words);
-    color: #151b1b;
+    color: var(--bg);
     font: inherit;
     font-size: 1.02rem;
     font-weight: 700;

@@ -40,7 +40,7 @@ function wrapWords(text: string, maxChars: number, maxLines: number): string[] {
 
 // Wandering threads + scattered shapes seeded per poem: the art
 // behind every social preview. Same seed => same picture.
-const THREAD_COLORS = ['#D47B60', '#8EA9A2', '#C7A56C'];
+const THREAD_COLORS = ['#FF6B4A', '#3DBFB2', '#93A7EA'];
 
 function threadArt(seed: string): string {
   const rnd = seededRandom(seed);
@@ -59,7 +59,7 @@ function threadArt(seed: string): string {
       `<path d="M${x} ${y - r}L${x + r} ${y + r}H${x - r}Z"/>`,
       `<path d="M${x - r} ${y - r}l${2 * r} ${2 * r}m0 ${-2 * r}l${-2 * r} ${2 * r}"/>`,
     ];
-    const stroke = rnd() < 0.3 ? THREAD_COLORS[Math.floor(rnd() * 3)] : '#929A94';
+    const stroke = rnd() < 0.3 ? THREAD_COLORS[Math.floor(rnd() * 3)] : '#94A3BC';
     out += `<g fill="none" stroke="${stroke}" stroke-width="2">${shapes[between(0, 3)]}</g>`;
   }
   return out;
@@ -71,12 +71,11 @@ function threadArt(seed: string): string {
 export function poemIconDataUri(seed = 'poem', _branches = 0): string {
   const rnd = seededRandom(seed);
   const fill = THREAD_COLORS[Math.floor(rnd() * THREAD_COLORS.length)];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="${fill}" d="M7 33C4 16 17 5 33 6C50 4 62 18 57 34C64 48 54 62 43 56C38 64 26 62 24 56C13 64 2 49 7 33Z"/><g fill="#151B1B"><ellipse cx="23" cy="29" rx="5" ry="6.5"/><ellipse cx="42" cy="29" rx="5" ry="6.5"/></g><g fill="#FFFFFF"><circle cx="25" cy="26.5" r="2"/><circle cx="44" cy="26.5" r="2"/></g><path fill="none" stroke="#151B1B" stroke-width="4.5" stroke-linecap="round" d="M24 42Q32 50 41 42"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="${fill}" d="M7 33C4 16 17 5 33 6C50 4 62 18 57 34C64 48 54 62 43 56C38 64 26 62 24 56C13 64 2 49 7 33Z"/><g fill="#0F141C"><ellipse cx="23" cy="29" rx="5" ry="6.5"/><ellipse cx="42" cy="29" rx="5" ry="6.5"/></g><g fill="#FFFFFF"><circle cx="25" cy="26.5" r="2"/><circle cx="44" cy="26.5" r="2"/></g><path fill="none" stroke="#0F141C" stroke-width="4.5" stroke-linecap="round" d="M24 42Q32 50 41 42"/></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 const SERIF = "Georgia, 'Liberation Serif', 'Times New Roman', serif";
-const SANS = "'Liberation Sans', Helvetica, Arial, sans-serif";
 
 export interface OgSpec {
   title: string;
@@ -108,108 +107,21 @@ export function ogSvg(spec: OgSpec): string {
   const lineBlock = lines
     .map(
       (line, i) =>
-        `<text x="80" y="${275 + i * 58}" font-family="${SERIF}" font-size="${lineSize}" fill="#E9E8DF">${escapeXml(line)}</text>`,
+        `<text x="80" y="${275 + i * 58}" font-family="${SERIF}" font-size="${lineSize}" fill="#E7EAF0">${escapeXml(line)}</text>`,
     )
     .join('');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#151B1B"/>
+  <rect width="1200" height="630" fill="#0F141C"/>
   ${art}
   <rect x="80" y="80" width="120" height="6" fill="${accent}"/>
-  <text x="80" y="185" font-family="${SERIF}" font-size="${titleSize}" font-weight="bold" fill="#E9E8DF">${escapeXml(title)}</text>
+  <text x="80" y="185" font-family="${SERIF}" font-size="${titleSize}" font-weight="bold" fill="#E7EAF0">${escapeXml(title)}</text>
   ${lineBlock}
-  <text x="80" y="560" font-family="${SERIF}" font-style="italic" font-size="24" fill="#929A94">Nefas Dei, prabinpanta.com.np</text>
+  <text x="80" y="560" font-family="${SERIF}" font-style="italic" font-size="24" fill="#94A3BC">Nefas Dei, prabinpanta.com.np</text>
 </svg>`;
 }
 
 export async function ogPng(spec: OgSpec): Promise<Uint8Array> {
   const png = await sharp(Buffer.from(ogSvg(spec), 'utf8')).png().toBuffer();
-  return new Uint8Array(png);
-}
-
-// ---------- Portrait poem poster (export image) ----------
-
-export interface PosterSpec {
-  title: string;
-  body: string;
-  kicker: string;
-  seed: string;
-  branches?: number;
-  accent?: string;
-}
-
-// Social sizes: post is Instagram portrait 4:5, story is 9:16
-// (Story/Reels/TikTok), square is 1:1.
-export type PosterFormat = 'post' | 'story' | 'square';
-export const POSTER_SIZES: Record<PosterFormat, { w: number; h: number }> = {
-  post: { w: 1080, h: 1350 },
-  story: { w: 1080, h: 1920 },
-  square: { w: 1080, h: 1080 },
-};
-
-// Wrap one body line for the poster measure, preserving stanza
-// blank lines (rendered as extra space by the caller).
-function posterLines(body: string, maxChars: number): string[] {
-  const out: string[] = [];
-  for (const raw of body.split('\n')) {
-    if (!raw.trim()) {
-      out.push('');
-      continue;
-    }
-    out.push(...wrapWords(raw.trim(), maxChars, 999));
-  }
-  return out;
-}
-
-export function posterSvg(spec: PosterSpec, format: PosterFormat = 'post'): string {
-  const accent = spec.accent ?? '#D47B60';
-  const { w: width, h: height } = POSTER_SIZES[format];
-  const margin = 90;
-  const titleFont = 56;
-  const titleLines = wrapWords(spec.title.trim() || 'Untitled poem', 20, 3);
-  const titleBlockHeight = titleLines.length * 68;
-
-  // Fit the body into the fixed canvas: step the body size down
-  // until every line fits above the footer. Clean type only, no
-  // doodle on the export.
-  let bodyFont = 35;
-  let lines = posterLines(spec.body, 48);
-  for (const candidate of [35, 32, 29, 26, 23, 20]) {
-    bodyFont = candidate;
-    const maxChars = Math.round(920 / (candidate * 0.5));
-    lines = posterLines(spec.body, maxChars);
-    const needed = 220 + titleBlockHeight + lines.length * candidate * 1.66;
-    if (needed < height - 150) break;
-  }
-  const bodyLeading = Math.round(bodyFont * 1.66);
-
-  const titleBlock = titleLines
-    .map(
-      (line, i) =>
-        `<text x="${margin}" y="${196 + i * 68}" font-family="${SERIF}" font-size="${titleFont}" font-weight="bold" fill="#E9E8DF">${escapeXml(line)}</text>`,
-    )
-    .join('');
-  const bodyStart = 196 + titleBlockHeight + 24;
-  const bodyBlock = lines
-    .map((line, i) =>
-      line
-        ? `<text x="${margin}" y="${bodyStart + i * bodyLeading}" font-family="${SERIF}" font-size="${bodyFont}" fill="#E9E8DF">${escapeXml(line)}</text>`
-        : '',
-    )
-    .join('');
-  const footerY = height - 84;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-  <rect width="${width}" height="${height}" fill="#151B1B"/>
-  <rect width="${width}" height="10" fill="${accent}"/>
-  <text x="${margin}" y="104" font-family="${SANS}" font-size="26" letter-spacing="2" fill="#929A94">${escapeXml(spec.kicker)}</text>
-  ${titleBlock}
-  ${bodyBlock}
-  <text x="${margin}" y="${footerY}" font-family="${SANS}" font-size="25" fill="#929A94">Prabin Panta (Nefas Dei) · CC BY-SA 4.0 · prabinpanta.com.np</text>
-</svg>`;
-}
-
-export async function posterPng(spec: PosterSpec, format: PosterFormat = 'post'): Promise<Uint8Array> {
-  const png = await sharp(Buffer.from(posterSvg(spec, format), 'utf8')).png().toBuffer();
   return new Uint8Array(png);
 }

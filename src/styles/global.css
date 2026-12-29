@@ -2,40 +2,48 @@
    Dark is the default on every page, poems included. The header toggle
    switches <html data-theme> to light; no page inverts on its own. */
 
+/* Palette (Stage 19, colour-theory based): a cool analogous family
+   around a blue base (teal 174deg, ink blue 217deg, indigo 228deg)
+   for Systems/About and the neutrals, with Words as the
+   split-complementary warm accent (vermilion, 11-16deg, just beside
+   blue's complement at 37deg). Same hues in both themes; light
+   theme values are shades of the dark hues, tuned so every text
+   pair passes WCAG AA on its background. Focus amber (37-42deg) is
+   the exact complement of the blue base. */
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #151b1b;
-  --surface: #1e2625;
-  --fg: #e9e8df;
-  --muted: #929a94;
-  --paper: #151b1b;
-  --words: #d47b60;
-  --systems: #8ea9a2;
-  --about: #c7a56c;
-  --line: rgb(233 232 223 / 0.18);
-  --focus: #e9c46a;
+  --bg: #0f141c;
+  --surface: #1b2330;
+  --fg: #e7eaf0;
+  --muted: #94a3bc;
+  --paper: #0f141c;
+  --words: #ff6b4a;
+  --systems: #3dbfb2;
+  --about: #93a7ea;
+  --line: rgb(231 234 240 / 0.18);
+  --focus: #ffc94d;
   --diff-add-bg: rgb(63 185 80 / 0.16);
   --diff-del-bg: rgb(248 81 73 / 0.16);
-  --danger: #ff9a8a;
-  --success: #a8c69a;
+  --danger: #ff8a76;
+  --success: #63d68f;
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f3f0e7;
-  --surface: #eae4d3;
-  --fg: #151b1b;
-  --muted: #5b655e;
-  --paper: #f3f0e7;
-  --words: #b45a41;
-  --systems: #4f6f66;
-  --about: #8a6d33;
-  --line: rgb(21 27 27 / 0.18);
-  --focus: #8c4a2f;
+  --bg: #f2efe7;
+  --surface: #e6e1d2;
+  --fg: #151b24;
+  --muted: #5b6472;
+  --paper: #f2efe7;
+  --words: #b4441c;
+  --systems: #137a6b;
+  --about: #47599f;
+  --line: rgb(21 27 36 / 0.18);
+  --focus: #8f5b06;
   --diff-add-bg: rgb(26 127 55 / 0.14);
   --diff-del-bg: rgb(207 34 46 / 0.12);
   --danger: #b3261e;
-  --success: #3f6b3a;
+  --success: #1e7a46;
 }
 
 /* One type scale and one spacing rhythm for every page. Pages use
@@ -84,7 +92,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.65;
   overflow-x: clip;
@@ -97,7 +105,7 @@ body {
 }
 
 .mono {
-  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -162,7 +170,7 @@ a:hover {
 
 ::selection {
   background: var(--words);
-  color: #151b1b;
+  color: var(--bg);
 }
 
 .skip-link {

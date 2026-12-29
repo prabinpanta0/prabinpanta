@@ -29,10 +29,10 @@
   <svg class="map-art" viewBox="0 0 660 340" aria-hidden="true" focusable="false">
     <style>
       .h-ink { stroke: var(--muted); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-      .h-face { stroke: #151b1b; stroke-width: 3.5; fill: none; stroke-linecap: round; }
-      .h-dot { fill: #151b1b; }
-      .h-word { font: italic 20px Literata, Georgia, serif; fill: #d47b60; text-anchor: middle; }
-      .h-code { font: 600 18px ui-monospace, monospace; fill: #8ea9a2; text-anchor: middle; }
+      .h-face { stroke: #0F141C; stroke-width: 3.5; fill: none; stroke-linecap: round; }
+      .h-dot { fill: #0F141C; }
+      .h-word { font: italic 20px Literata, Georgia, serif; fill: #FF6B4A; text-anchor: middle; }
+      .h-code { font: 600 18px ui-monospace, monospace; fill: #3DBFB2; text-anchor: middle; }
       .h-bob { animation: h-bob 3s ease-in-out infinite; }
       .h-late { animation-delay: -1.5s; }
       .h-eye { animation: h-blink 4s infinite; transform-box: fill-box; transform-origin: center; }
@@ -46,37 +46,36 @@
       }
     </style>
     <path
-      class="h-dim"
-      class:dim={dim('about')}
+      class="h-dim {dim('about') ? 'dim' : ''}"
       d="M196 214 C 250 320, 410 320, 464 214"
       fill="none"
-      stroke="#c7a56c"
+      stroke="#93A7EA"
       stroke-width="3"
     />
     <path class="h-ink" d="M40 290 Q180 280 300 292 T620 288" opacity=".5" />
 
     <!-- poet: ink blob -->
-    <g class="h-bob h-dim" class:dim={dim('words')}>
-      <path fill="#d47b60" d="M70 210C62 150 92 108 138 112C186 106 214 146 204 196C222 240 196 282 162 270C150 296 122 290 116 272C86 290 54 262 70 210Z" />
+    <g class="h-bob h-dim {dim('words') ? 'dim' : ''}">
+      <path fill="#FF6B4A" d="M70 210C62 150 92 108 138 112C186 106 214 146 204 196C222 240 196 282 162 270C150 296 122 290 116 272C86 290 54 262 70 210Z" />
       <circle class="h-dot h-eye" cx="122" cy="166" r="8" /><circle class="h-dot h-eye" cx="164" cy="164" r="8" />
       <path class="h-face" d="M130 192Q146 210 164 190" />
       <!-- quill -->
-      <path fill="#c7a56c" d="M84 122C40 108 30 66 36 40C70 52 104 82 100 122Z" />
+      <path fill="#93A7EA" d="M84 122C40 108 30 66 36 40C70 52 104 82 100 122Z" />
       <path class="h-face" d="M44 54L106 142" />
       <!-- can -->
-      <path fill="#c7a56c" d="M168 200L198 194L206 232L176 238Z" />
+      <path fill="#93A7EA" d="M168 200L198 194L206 232L176 238Z" />
       <path class="h-face" d="M174 212l29-6M176 224l29-6" />
     </g>
 
     <!-- coder: little computer -->
-    <g class="h-bob h-late h-dim" class:dim={dim('systems')}>
-      <rect x="462" y="118" width="142" height="116" rx="22" fill="#8ea9a2" />
-      <rect x="478" y="134" width="110" height="80" rx="12" fill="#cfe0da" />
+    <g class="h-bob h-late h-dim {dim('systems') ? 'dim' : ''}">
+      <rect x="462" y="118" width="142" height="116" rx="22" fill="#3DBFB2" />
+      <rect x="478" y="134" width="110" height="80" rx="12" fill="#CEEFEC" />
       <circle class="h-dot h-eye" cx="514" cy="164" r="8" /><circle class="h-dot h-eye" cx="554" cy="164" r="8" />
       <path class="h-face" d="M520 188Q534 202 548 188" />
       <path class="h-ink" d="M533 118V92M506 234l-10 40M558 234l12 40M482 276h16M568 276h16" />
-      <circle cx="533" cy="86" r="8" fill="#d47b60" />
-      <path fill="#c7a56c" d="M492 200L462 194L454 232L484 238Z" />
+      <circle cx="533" cy="86" r="8" fill="#FF6B4A" />
+      <path fill="#93A7EA" d="M492 200L462 194L454 232L484 238Z" />
       <path class="h-face" d="M486 212l-29-6M484 224l-29-6" />
     </g>
 
@@ -97,7 +96,7 @@
     </g>
 
     <!-- paper plane and sparks -->
-    <g class="h-bob h-dim" class:dim={dim('about')}>
+    <g class="h-bob h-dim {dim('about') ? 'dim' : ''}">
       <path class="h-ink" d="M292 92L372 62L340 128L326 104Z M326 104L372 62" />
       <path class="h-ink" d="M214 120q30 22 70-14" stroke-dasharray="2 10" />
     </g>

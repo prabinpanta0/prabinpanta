@@ -44,9 +44,9 @@ const moreProjects = projects.slice(1, 4);
 const patreonUrl = site.patreonUrl?.trim();
 
 const routes = [
-  { id: 'words', label: 'Words', description: 'Selected poems', href: '/poems', color: '#D47B60' },
-  { id: 'systems', label: 'Work', description: 'Software I build', href: '/work', color: '#8EA9A2' },
-  { id: 'about', label: 'About', description: 'Background and experience', href: '/about', color: '#C7A56C' },
+  { id: 'words', label: 'Words', description: 'Selected poems', href: '/poems', color: '#FF6B4A' },
+  { id: 'systems', label: 'Work', description: 'Software I build', href: '/work', color: '#3DBFB2' },
+  { id: 'about', label: 'About', description: 'Background and experience', href: '/about', color: '#93A7EA' },
 ];
 
 const description = site.bioIntro.length > 155 ? `${site.bioIntro.slice(0, 152)}…` : site.bioIntro;
@@ -112,7 +112,6 @@ const truncated = newestPoem
       <section class="lane lane-words" aria-labelledby="words-title">
         <div class="lane-head">
           <h2 id="words-title">Words</h2>
-          <p class="lane-note">Newest poem</p>
         </div>
 
         {
@@ -196,7 +195,6 @@ const truncated = newestPoem
       <section class="lane lane-work" aria-labelledby="work-title">
         <div class="lane-head">
           <h2 id="work-title">Work</h2>
-          <p class="lane-note">I also build things</p>
         </div>
 
         {
@@ -365,12 +363,6 @@ const truncated = newestPoem
       font-size: var(--fs-h2);
     }
 
-    .lane-note {
-      margin: 0;
-      color: var(--muted);
-      font-size: var(--fs-small);
-    }
-
     .feature-meta {
       display: flex;
       align-items: flex-start;
@@ -457,7 +449,6 @@ const truncated = newestPoem
     .list-title {
       margin: 2rem 0 0.4rem;
       font-size: 1.08rem;
-      font-family: 'IBM Plex Sans', system-ui, sans-serif;
       font-weight: 600;
     }
 
